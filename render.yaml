@@ -1,0 +1,42 @@
+# Render Blueprint untuk backend KnowBase (FastAPI).
+# Cara pakai: Render Dashboard → New → Blueprint → pilih repo ini.
+# Nilai bertanda `sync: false` diisi manual di dashboard (rahasia tidak pernah disimpan di Git).
+services:
+  - type: web
+    name: knowbase-api
+    runtime: docker
+    rootDir: apps/api
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: CORS_ORIGINS
+        sync: false # contoh: https://knowbase.vercel.app
+      - key: DATABASE_URL
+        sync: false # Session pooler Supabase, user knowbase_api.<project-ref>
+      - key: SUPABASE_URL
+        value: https://wzfrekxgaawigchvnomw.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_wKPSE05R020yR_bM2WSWBg_W90wcBb3
+      - key: SUPABASE_SECRET_KEY
+        sync: false # sb_secret_... dari Supabase → Settings → API Keys
+      - key: AI_PROVIDER
+        value: openai
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: CHAT_MODEL
+        value: gpt-6.2-sol
+      - key: EMBEDDING_MODEL
+        value: text-embedding-3-small
+      - key: RAG_MIN_SIMILARITY
+        value: "0.2"
+      - key: RUN_WORKER
+        value: "true"
+      - key: DB_POOL_SIZE
+        value: "5"
