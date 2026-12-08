@@ -12,14 +12,14 @@ pnpm dev                     # http://localhost:3000
 
 ## Perintah
 
-| Perintah | Fungsi |
-|---|---|
-| `pnpm dev` | server development |
-| `pnpm build` / `pnpm start` | build & jalankan versi production |
-| `pnpm lint` | ESLint |
-| `pnpm typecheck` | cek tipe TypeScript |
-| `pnpm test` | tes unit (Vitest + Testing Library) |
-| `pnpm format` | rapikan kode (Prettier) |
+| Perintah                    | Fungsi                              |
+| --------------------------- | ----------------------------------- |
+| `pnpm dev`                  | server development                  |
+| `pnpm build` / `pnpm start` | build & jalankan versi production   |
+| `pnpm lint`                 | ESLint                              |
+| `pnpm typecheck`            | cek tipe TypeScript                 |
+| `pnpm test`                 | tes unit (Vitest + Testing Library) |
+| `pnpm format`               | rapikan kode (Prettier)             |
 
 ## Catatan
 
