@@ -147,3 +147,30 @@ Konektor tersedia: Supabase, Vercel (bisa dipakai di Fase 2 & 9 dengan izin user
 ### Isu tersisa
 - Login sungguhan ke Supabase belum bisa diuji dari environment ini (jaringan diblokir); akan diverifikasi setelah deploy (Fase 9).
 - Pengaturan Supabase Auth (Site URL, redirect URL, konfirmasi email) harus disesuaikan dengan domain produksi di Fase 9.
+
+## Fase 3 — Manajemen Dokumen (2026-12-08)
+
+### Yang dikerjakan
+- **API dokumen** (`/orgs/{org}/documents`): unggah (admin/owner), daftar dengan pencarian & filter status/collection,
+  detail, hapus (admin/owner), proses ulang, dan tautan unduh sementara (signed URL, 5 menit).
+- **Validasi file berlapis**: ekstensi `.pdf`, *magic bytes* `%PDF-`, ukuran ≤ 20 MB (dibaca maksimal batas+1 byte),
+  PDF bisa dibuka PyMuPDF, tidak terkunci password, 1–300 halaman, deteksi duplikat per organisasi (SHA-256).
+- **Penyimpanan**: antarmuka `StorageBackend` dengan `SupabaseStorage` (produksi, bucket private) dan `LocalStorage`
+  (dev/tes, tautan bertanda tangan HMAC). `LocalStorage` ditolak di production oleh validasi konfigurasi.
+- `GET /orgs/{org}/collections` (daftar collection + jumlah dokumen) untuk pilihan saat unggah.
+- **Halaman Dokumen**: tabel status (Menunggu/Diproses/Siap/Gagal, auto-refresh 3 detik saat ada yang diproses),
+  pencarian, filter, dialog unggah drag-and-drop dengan validasi di browser, buka PDF di tab baru, hapus dengan konfirmasi.
+  Tombol unggah/hapus hanya tampil untuk admin/owner (backend tetap menegakkan izin).
+- PDF contoh perusahaan fiktif: `samples/make_samples.py` (Kebijakan Cuti, Panduan IT, Buku Panduan Karyawan).
+
+### Error & perbaikan
+- Tes dan database dev berbagi role `knowbase_api` (role berlaku se-cluster) → password tes disamakan (`localdev`).
+- Form login/daftar sempat terkirim lewat GET (password di URL) saat JavaScript gagal dimuat (server lama masih berjalan).
+  Perbaikan: form memakai `method="post"` sehingga kredensial tidak pernah masuk ke URL.
+
+### Tes (hasil aktual)
+| Cek | Hasil |
+|---|---|
+| Backend pytest (56 tes; +18 untuk dokumen: validasi magic bytes/ukuran/rusak/terenkripsi/halaman, duplikat, izin peran, akses lintas organisasi, upload ke collection org lain, signed URL & tautan dipalsukan, hapus file) | ✅ 56 passed |
+| Frontend vitest (22 tes) + lint + typecheck + build | ✅ |
+| E2E browser: halaman kosong → validasi file .txt → unggah PDF → tolak duplikat → pencarian → buka PDF (signed URL) → hapus | ✅ |

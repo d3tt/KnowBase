@@ -48,8 +48,18 @@ class Settings(BaseSettings):
     chat_model: str = "gpt-6.2-sol"
     embedding_model: str = "text-embedding-3-small"
 
-    # --- Batas unggahan (dipakai mulai Fase 3) ---
+    # --- Penyimpanan file ---
+    # "supabase" (produksi) atau "local" (development/tes, file disimpan di disk).
+    storage_backend: Literal["supabase", "local"] = "supabase"
+    storage_bucket: str = "documents"
+    local_storage_dir: str = ".local-storage"
+    # Alamat publik API ini; dipakai untuk membuat tautan unduh pada storage lokal.
+    public_api_url: str = "http://localhost:8000"
+    signed_url_ttl_seconds: int = Field(default=300, ge=30, le=3600)
+
+    # --- Batas unggahan ---
     max_upload_mb: int = Field(default=20, ge=1, le=100)
+    max_pdf_pages: int = Field(default=300, ge=1, le=2000)
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -60,6 +70,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _production_guards(self) -> "Settings":
+        if self.app_env == "production" and self.storage_backend == "local":
+            raise ValueError("STORAGE_BACKEND=local tidak boleh dipakai di production.")
         if self.app_env == "production" and ("*" in self.cors_origins or not self.cors_origins):
             raise ValueError(
                 "CORS_ORIGINS wajib berisi domain frontend yang spesifik di production."
@@ -74,6 +86,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1024 * 1024
 
     @property
     def supabase_issuer(self) -> str | None:

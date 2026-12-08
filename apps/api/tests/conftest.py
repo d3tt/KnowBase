@@ -22,6 +22,7 @@ from sqlalchemy import create_engine, text
 from app.core.auth import AuthenticatedUser, AuthError
 from app.core.config import Settings
 from app.core.errors import AppError
+from app.core.storage import LocalStorage
 from app.db import migrate
 from app.db.session import Database
 from app.main import create_app
@@ -30,7 +31,8 @@ ADMIN_URL = os.environ.get(
     "TEST_DATABASE_ADMIN_URL", "postgresql://postgres:postgres@localhost:54322/postgres"
 )
 TEST_DB = "knowbase_test"
-API_PASSWORD = "test-api-password"
+# Role adalah objek tingkat cluster: pakai password lokal yang sama dengan database dev.
+API_PASSWORD = os.environ.get("TEST_API_PASSWORD", "localdev")
 
 
 def _url_for(db: str, user: str = "postgres", password: str = "postgres") -> str:
@@ -69,6 +71,13 @@ def admin_conn(database: Database) -> Iterator[psycopg.Connection]:
         yield conn
         conn.execute("truncate auth.users cascade")
         conn.execute("truncate public.organizations cascade")
+
+
+def add_member(conn: psycopg.Connection, org_id: uuid.UUID, user_id: uuid.UUID, role: str) -> None:
+    conn.execute(
+        "insert into organization_members (organization_id, user_id, role) values (%s, %s, %s)",
+        (org_id, user_id, role),
+    )
 
 
 @dataclass
@@ -124,9 +133,18 @@ def make_user(admin_conn: psycopg.Connection, verifier: FakeVerifier):  # type: 
 
 
 @pytest.fixture
-def settings() -> Settings:
+def settings(tmp_path) -> Settings:  # type: ignore[no-untyped-def]
     # _env_file=None: tes tidak membaca file .env milik developer.
-    return Settings(_env_file=None, app_env="test", cors_origins=["http://localhost:3000"])
+    return Settings(
+        _env_file=None,
+        app_env="test",
+        cors_origins=["http://localhost:3000"],
+        storage_backend="local",
+        local_storage_dir=str(tmp_path / "storage"),
+        public_api_url="http://testserver",
+        max_upload_mb=2,
+        max_pdf_pages=50,
+    )
 
 
 @pytest.fixture
@@ -145,7 +163,12 @@ def client(app: FastAPI) -> TestClient:
 
 @pytest.fixture
 def db_app(settings: Settings, database: Database, verifier: FakeVerifier) -> FastAPI:
-    return create_app(settings, database=database, token_verifier=verifier)
+    return create_app(
+        settings,
+        database=database,
+        token_verifier=verifier,
+        storage=LocalStorage(settings, secret=b"test-secret"),
+    )
 
 
 @pytest.fixture
@@ -181,4 +204,4 @@ def db_scalar(conn: psycopg.Connection, sql: str, *params: object) -> object:
     return row[0] if row else None
 
 
-__all__ = ["TestUser", "auth", "db_scalar", "text"]
+__all__ = ["TestUser", "add_member", "auth", "db_scalar", "text"]
