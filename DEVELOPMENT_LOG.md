@@ -281,3 +281,26 @@ Konektor tersedia: Supabase, Vercel (bisa dipakai di Fase 2 & 9 dengan izin user
 | Frontend vitest (38 tes; +7: token undangan di hash & kedaluwarsa, aturan tombol keluarkan) + lint + typecheck + build | ✅ |
 | E2E browser `e2e/test_team_flow.py`: buat koleksi → pindah & ganti judul dokumen → buat undangan → penerima buka tautan, daftar, terima → member tidak melihat tombol unggah → ganti organisasi → owner ubah peran & keluarkan | ✅ semua langkah |
 | E2E regresi (auth, dokumen, chat) | ✅ |
+
+## Fase 7 — Testing & QA (2026-12-08)
+
+### Yang dikerjakan
+- **Matriks keamanan otomatis**: tes membaca semua endpoint dari skema OpenAPI, lalu memastikan setiap endpoint privat
+  menolak tanpa login (401) dan setiap endpoint organisasi menyembunyikan data dari organisasi lain (404).
+  Endpoint baru di masa depan otomatis ikut diuji.
+- Tes adaptor OpenAI dengan klien tiruan: batching, urutan, dimensi, streaming, pemetaan error.
+- Tes Supabase Storage dengan HTTP tiruan, path traversal, worker latar belakang, dan smoke test script evaluasi.
+- **Header keamanan** di API (nosniff, DENY, no-referrer, no-store, HSTS di HTTPS) dan di web (CSP frame-ancestors,
+  Permissions-Policy, tanpa `X-Powered-By`).
+- **Pemeriksa kebocoran rahasia** di bundle browser (`pnpm check:secrets`), dijalankan di CI.
+- Audit dependensi (pip-audit, pnpm audit): 0 kerentanan diketahui. Cakupan kode backend 87% → **94%**.
+- Migrasi `20261208000300` (index) dan `20261208000400` (undangan) diterapkan ke Supabase. Security advisor: 0 temuan.
+- `TESTING.md` berisi hasil aktual dan keterbatasan.
+
+### Tes (hasil aktual)
+| Cek | Hasil |
+|---|---|
+| Backend pytest | ✅ 120 passed, cakupan 94% |
+| Frontend vitest + lint + typecheck + build + check:secrets | ✅ 38 passed |
+| E2E 4 skenario | ✅ |
+| pip-audit / pnpm audit | ✅ 0 kerentanan |

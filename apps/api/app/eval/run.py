@@ -95,14 +95,18 @@ def suggest_threshold(answerable: list[float]) -> float:
     return round(max(0.0, min(answerable) - 0.03), 2) if answerable else 0.0
 
 
-def run(args: argparse.Namespace) -> dict[str, Any]:
-    settings = Settings()
+def run(
+    args: argparse.Namespace,
+    settings: Settings | None = None,
+    database: Database | None = None,
+) -> dict[str, Any]:
+    settings = settings or Settings()
     providers = build_providers(settings)
     if providers is None:
         sys.exit("AI belum dikonfigurasi (OPENAI_API_KEY kosong dan AI_PROVIDER bukan fake).")
     embeddings, chat = providers
     engine = RagEngine(embeddings, chat, settings)
-    database = Database(create_db_engine(settings))
+    database = database or Database(create_db_engine(settings))
     spec = json.loads(QUESTIONS.read_text(encoding="utf-8"))["questions"]
     k = args.k
 
