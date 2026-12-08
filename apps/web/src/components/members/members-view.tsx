@@ -235,7 +235,7 @@ function InviteCard() {
         ) : null}
 
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">Undangan tertunda</h3>
+          <h2 className="text-sm font-medium">Undangan tertunda</h2>
           {invitations.isPending ? (
             <Skeleton className="h-10" />
           ) : !invitations.data?.length ? (

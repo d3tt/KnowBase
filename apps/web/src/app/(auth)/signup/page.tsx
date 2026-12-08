@@ -11,7 +11,9 @@ export default function SignupPage() {
     <Card>
       <RedirectIfSignedIn />
       <CardHeader>
-        <CardTitle className="text-xl">Buat akun KnowBase</CardTitle>
+        <CardTitle className="text-xl">
+          <h1>Buat akun KnowBase</h1>
+        </CardTitle>
         <CardDescription>
           Workspace organisasi Anda dibuat otomatis setelah mendaftar.
         </CardDescription>

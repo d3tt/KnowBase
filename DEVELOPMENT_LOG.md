@@ -304,3 +304,30 @@ Konektor tersedia: Supabase, Vercel (bisa dipakai di Fase 2 & 9 dengan izin user
 | Frontend vitest + lint + typecheck + build + check:secrets | ✅ 38 passed |
 | E2E 4 skenario | ✅ |
 | pip-audit / pnpm audit | ✅ 0 kerentanan |
+
+## Fase 8 — UI/UX Polish & Aksesibilitas (2026-12-08)
+
+### Yang dikerjakan
+- **Audit aksesibilitas otomatis** (`e2e/test_accessibility.py`, memakai axe-core): memeriksa landing, login, daftar,
+  dashboard, dokumen, chat (kosong & berisi jawaban), koleksi, dan tim di layar desktop dan mobile. Tes gagal bila
+  ada pelanggaran tingkat *serious*/*critical*.
+  - Audit pertama: **23 pelanggaran serius** → sekarang **0**.
+  - Perbaikan: kontras teks abu-abu (`--muted-foreground`) dan hijau status "Siap" (`--success`) dinaikkan agar
+    memenuhi WCAG AA (≥ 4.5:1); judul `<h1>` di halaman login/daftar/chat; urutan heading di halaman Tim;
+    label tombol menu akun sekarang memuat nama yang terlihat; `<aside>` diberi nama unik (navigasi, riwayat, sumber).
+- **Dashboard baru**: jumlah dokumen siap (+ yang sedang diproses), koleksi, dan percakapan; peringatan bila ada
+  dokumen gagal (tautan langsung ke filter `?status=failed`); 5 percakapan terakhir; tombol cepat "Unggah dokumen"
+  (hanya admin/owner) dan "Tanya dokumen".
+- Tes E2E memilih tautan navigasi di dalam landmark "Navigasi utama" agar tidak bentrok dengan kartu dashboard.
+
+### Keputusan teknis (ramah pemula)
+- **Kenapa axe-core?** Ini mesin audit aksesibilitas standar industri (dipakai juga oleh Lighthouse). Menjalankannya
+  di tes E2E berarti regresi aksesibilitas tertangkap sebelum rilis, bukan setelah ada keluhan pengguna.
+- Statistik dashboard memakai endpoint yang sudah ada (tanpa endpoint baru), jadi tidak menambah permukaan keamanan.
+
+### Tes (hasil aktual)
+| Cek | Hasil |
+|---|---|
+| Audit aksesibilitas (desktop + mobile) | ✅ 0 pelanggaran serius/kritis |
+| E2E auth, dokumen, chat, tim | ✅ |
+| Frontend vitest + lint + typecheck + build + check:secrets | ✅ 38 passed |

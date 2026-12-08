@@ -19,7 +19,7 @@ def main() -> None:
         signup(page, "Ani Wijaya")
 
         # Koleksi baru
-        page.get_by_role("link", name="Koleksi").filter(visible=True).click()
+        page.get_by_role("navigation", name="Navigasi utama").filter(visible=True).get_by_role("link", name="Koleksi", exact=True).click()
         page.get_by_role("button", name="Koleksi baru").click()
         page.get_by_label("Nama", exact=True).fill("Sumber Daya Manusia")
         page.get_by_label("Deskripsi (opsional)").fill("Kebijakan HR")
@@ -28,7 +28,7 @@ def main() -> None:
         print("OK buat koleksi")
 
         # Unggah lalu pindahkan dokumen ke koleksi baru
-        page.get_by_role("link", name="Dokumen").filter(visible=True).first.click()
+        page.get_by_role("navigation", name="Navigasi utama").filter(visible=True).get_by_role("link", name="Dokumen", exact=True).first.click()
         page.get_by_role("button", name="Unggah dokumen").click()
         page.get_by_label("Pilih file PDF").set_input_files(str(SAMPLES / "Kebijakan Cuti Karyawan.pdf"))
         page.get_by_role("button", name="Unggah", exact=True).click()
@@ -44,13 +44,13 @@ def main() -> None:
         expect(moved.get_by_text("Sumber Daya Manusia")).to_be_visible()
         print("OK ubah judul & pindah koleksi")
 
-        page.get_by_role("link", name="Koleksi").filter(visible=True).click()
+        page.get_by_role("navigation", name="Navigasi utama").filter(visible=True).get_by_role("link", name="Koleksi", exact=True).click()
         expect(page.get_by_text("1 dokumen")).to_be_visible()
         page.screenshot(path=f"{SHOTS}/30-collections.png")
 
         # Undang anggota
         invitee_email = f"budi-{uuid.uuid4().hex[:6]}@contoh.id"
-        page.get_by_role("link", name="Tim").filter(visible=True).click()
+        page.get_by_role("navigation", name="Navigasi utama").filter(visible=True).get_by_role("link", name="Tim", exact=True).click()
         page.get_by_label("Email", exact=True).fill(invitee_email)
         page.get_by_role("button", name="Buat undangan").click()
         link_box = page.get_by_label("Tautan undangan")
@@ -80,7 +80,7 @@ def main() -> None:
         expect(guest.get_by_text("Workspace: Ani Wijaya Workspace")).to_be_visible()
         print("OK penerima daftar & menerima undangan")
 
-        guest.get_by_role("link", name="Dokumen").filter(visible=True).first.click()
+        guest.get_by_role("navigation", name="Navigasi utama").filter(visible=True).get_by_role("link", name="Dokumen", exact=True).first.click()
         expect(guest.get_by_text("Kebijakan Cuti 2026")).to_be_visible()
         expect(guest.get_by_role("button", name="Unggah dokumen")).to_have_count(0)
         print("OK member bisa melihat dokumen tetapi tidak bisa mengunggah")
