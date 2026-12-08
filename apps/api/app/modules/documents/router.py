@@ -59,6 +59,7 @@ async def upload_document(
     collection_id: Annotated[uuid.UUID | None, Form()] = None,
     title: Annotated[str | None, Form(max_length=255)] = None,
 ) -> DocumentOut:
+    request.app.state.rate_limiter.check(f"upload:{user.id}", settings.upload_rate_limit_per_minute)
     # Baca maksimal batas + 1 byte: cukup untuk tahu file terlalu besar tanpa memuat semuanya.
     data = await file.read(settings.max_upload_bytes + 1)
     pdf = validate_pdf(

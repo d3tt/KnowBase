@@ -144,6 +144,8 @@ def settings(tmp_path) -> Settings:  # type: ignore[no-untyped-def]
         public_api_url="http://testserver",
         max_upload_mb=2,
         max_pdf_pages=50,
+        ai_provider="fake",
+        run_worker=False,
     )
 
 
