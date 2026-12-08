@@ -39,3 +39,34 @@ export type CollectionItem = {
   document_count: number;
   created_at: string;
 };
+
+export type Citation = {
+  source_number: number;
+  document_id: string | null;
+  document_title: string;
+  page_number: number;
+  snippet: string;
+  similarity: number | null;
+};
+
+export type MessageOutcome = "answered" | "insufficient" | "no_sources" | "error";
+
+export type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  status: "complete" | "error";
+  outcome: MessageOutcome | null;
+  created_at: string;
+  citations: Citation[];
+};
+
+export type Conversation = {
+  id: string;
+  title: string;
+  collection_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ConversationDetail = Conversation & { messages: ChatMessage[] };
