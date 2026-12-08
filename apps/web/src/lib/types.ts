@@ -70,3 +70,34 @@ export type Conversation = {
 };
 
 export type ConversationDetail = Conversation & { messages: ChatMessage[] };
+
+export type Member = {
+  user_id: string;
+  email: string | null;
+  full_name: string | null;
+  role: Role;
+  joined_at: string;
+};
+
+export type Invitation = {
+  id: string;
+  email: string;
+  role: "admin" | "member";
+  created_at: string;
+  expires_at: string;
+  expired: boolean;
+  invited_by_name: string | null;
+};
+
+export type InvitationCreated = Invitation & { token: string };
+
+export type InvitationPreview = {
+  organization_name: string;
+  role: "admin" | "member";
+  email: string;
+  invited_by_name: string | null;
+  expires_at: string;
+  status: "valid" | "expired" | "accepted";
+  email_matches: boolean;
+  already_member: boolean;
+};

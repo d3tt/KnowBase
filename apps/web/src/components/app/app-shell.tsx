@@ -15,6 +15,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -75,7 +77,7 @@ function Brand() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { me, org } = useOrg();
+  const { me, org, setOrgId } = useOrg();
   const { signOut } = useAuth();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -135,6 +137,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </span>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
+              {me.organizations.length > 1 ? (
+                <>
+                  <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                    Ganti organisasi
+                  </DropdownMenuLabel>
+                  <DropdownMenuRadioGroup
+                    value={org.id}
+                    onValueChange={(id) => {
+                      setOrgId(id);
+                      router.push("/dashboard");
+                    }}
+                  >
+                    {me.organizations.map((o) => (
+                      <DropdownMenuRadioItem key={o.id} value={o.id}>
+                        <span className="truncate">{o.name}</span>
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                  <DropdownMenuSeparator />
+                </>
+              ) : null}
               <DropdownMenuItem onSelect={handleSignOut}>
                 <LogOut aria-hidden />
                 Keluar

@@ -156,14 +156,14 @@ export function UploadDialog({ orgId }: { orgId: string }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Collection</Label>
+            <Label>Koleksi</Label>
             <Select
               value={collectionId ?? collections.data?.[0]?.id}
               onValueChange={setCollectionId}
               disabled={!collections.data?.length}
             >
-              <SelectTrigger className="w-full" aria-label="Collection">
-                <SelectValue placeholder="Memuat collection…" />
+              <SelectTrigger className="w-full" aria-label="Koleksi">
+                <SelectValue placeholder="Memuat koleksi…" />
               </SelectTrigger>
               <SelectContent>
                 {collections.data?.map((c) => (

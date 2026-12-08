@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { getPendingInvite } from "@/lib/invite";
 
 /**
  * Tujuan tautan konfirmasi email. supabase-js otomatis menukar kode di URL menjadi sesi
@@ -17,7 +18,8 @@ export default function AuthCallbackPage() {
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
-    if (session) router.replace("/dashboard");
+    // Jika user mendaftar dari tautan undangan, lanjutkan ke halaman undangan.
+    if (session) router.replace(getPendingInvite() ? "/invite" : "/dashboard");
   }, [session, router]);
 
   useEffect(() => {

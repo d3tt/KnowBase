@@ -28,6 +28,7 @@ from app.modules.chat.rag import RagEngine
 from app.modules.collections import router as collections
 from app.modules.documents import router as documents
 from app.modules.ingestion.worker import IngestionWorker
+from app.modules.invitations import router as invitations
 from app.modules.organizations import router as organizations
 
 logger = logging.getLogger("knowbase")
@@ -104,6 +105,7 @@ def create_app(
     app.include_router(collections.router)
     app.include_router(documents.router)
     app.include_router(chat.router)
+    app.include_router(invitations.router)
     if isinstance(storage, LocalStorage):
         app.include_router(dev_files.router)
     return app

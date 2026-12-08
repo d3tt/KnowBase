@@ -1,10 +1,19 @@
 "use client";
 
-import { ExternalLink, FileText, MoreHorizontal, RotateCcw, Search, Trash2 } from "lucide-react";
+import {
+  ExternalLink,
+  FileText,
+  MoreHorizontal,
+  Pencil,
+  RotateCcw,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { useDeferredValue, useState } from "react";
 
 import { FullPageError } from "@/components/app/full-page-state";
 import { canManage, useOrg } from "@/components/app/org-provider";
+import { EditDocumentDialog } from "@/components/documents/edit-document-dialog";
 import { STATUS_LABEL, StatusBadge } from "@/components/documents/status-badge";
 import { UploadDialog } from "@/components/documents/upload-dialog";
 import {
@@ -62,9 +71,13 @@ export function DocumentsView() {
   const manage = canManage(org.role);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<string>(ALL);
-  const [collectionId, setCollectionId] = useState<string>(ALL);
+  // Bisa dibuka dari halaman Koleksi dengan ?collection=<id>.
+  const [collectionId, setCollectionId] = useState<string>(
+    () => new URLSearchParams(window.location.search).get("collection") ?? ALL,
+  );
   const deferredSearch = useDeferredValue(search.trim());
   const [toDelete, setToDelete] = useState<DocumentItem | null>(null);
+  const [toEdit, setToEdit] = useState<DocumentItem | null>(null);
 
   const collections = useCollections(org.id);
   const documents = useDocuments(org.id, {
@@ -105,11 +118,11 @@ export function DocumentsView() {
           />
         </div>
         <Select value={collectionId} onValueChange={setCollectionId}>
-          <SelectTrigger className="w-48" aria-label="Filter collection">
+          <SelectTrigger className="w-48" aria-label="Filter koleksi">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Semua collection</SelectItem>
+            <SelectItem value={ALL}>Semua koleksi</SelectItem>
             {collections.data?.map((c) => (
               <SelectItem key={c.id} value={c.id}>
                 {c.name}
@@ -154,7 +167,7 @@ export function DocumentsView() {
             <TableHeader>
               <TableRow>
                 <TableHead>Dokumen</TableHead>
-                <TableHead className="hidden md:table-cell">Collection</TableHead>
+                <TableHead className="hidden md:table-cell">Koleksi</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Halaman</TableHead>
                 <TableHead className="hidden text-right lg:table-cell">Ukuran</TableHead>
@@ -229,6 +242,12 @@ export function DocumentsView() {
                           <ExternalLink aria-hidden />
                           Buka PDF
                         </DropdownMenuItem>
+                        {manage ? (
+                          <DropdownMenuItem onSelect={() => setToEdit(doc)}>
+                            <Pencil aria-hidden />
+                            Ubah judul / koleksi
+                          </DropdownMenuItem>
+                        ) : null}
                         {manage && (doc.status === "failed" || doc.status === "ready") ? (
                           <DropdownMenuItem onSelect={() => reprocess.mutate(doc.id)}>
                             <RotateCcw aria-hidden />
@@ -256,6 +275,10 @@ export function DocumentsView() {
           </Table>
         </div>
       )}
+
+      {toEdit ? (
+        <EditDocumentDialog orgId={org.id} document={toEdit} onClose={() => setToEdit(null)} />
+      ) : null}
 
       <AlertDialog open={Boolean(toDelete)} onOpenChange={(open) => !open && setToDelete(null)}>
         <AlertDialogContent>
