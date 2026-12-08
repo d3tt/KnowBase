@@ -44,3 +44,61 @@ Konektor tersedia: Supabase, Vercel (bisa dipakai di Fase 2 & 9 dengan izin user
 
 ### Langkah berikutnya
 - Setelah user menyetujui rencana dan memilih rumah proyek: **Fase 1 — Inisialisasi Proyek**.
+
+## Fase 1 — Inisialisasi Proyek (2026-12-08)
+
+### Yang dikerjakan
+- Monorepo: `apps/web` (Next.js) dan `apps/api` (FastAPI), di branch `phase-1/init`.
+- **Frontend**: Next.js 16.5.1 (App Router, TypeScript, Tailwind 4, Turbopack, Cache Components aktif),
+  komponen shadcn/ui (button, card, badge), TanStack Query, React Hook Form, Zod, Supabase JS (dipasang, dipakai Fase 2).
+  - `src/lib/env.ts`: validasi env publik dengan Zod.
+  - `src/lib/api-client.ts`: wrapper `fetch` dengan timeout, Bearer token, dan `ApiError` standar.
+  - Halaman beranda dengan kartu **Status sistem** yang memanggil `GET /health`.
+  - `error.tsx`, `global-error.tsx`, `not-found.tsx` (pesan Bahasa Indonesia).
+  - Vitest + Testing Library, Prettier.
+- **Backend**: FastAPI + uv (Python 3.13). SQLAlchemy, psycopg, Alembic, PyMuPDF, openai sudah dipasang untuk fase berikutnya.
+  - `core/config.py`: settings dari env, rahasia sebagai `SecretStr`, nilai kosong diabaikan, CORS wildcard ditolak di production.
+  - `core/errors.py`: format error tunggal `{"error": {code, message, request_id}}`; error 500 tidak membocorkan detail; error validasi tidak mengembalikan input.
+  - `core/middleware.py`: `X-Request-ID` di setiap respons + log akses.
+  - `/docs` dan `/openapi.json` dimatikan di production.
+- `.gitignore`, `.gitattributes` (LF), `.editorconfig`, `README.md`, `CLAUDE.md`, CI GitHub Actions.
+
+### File utama dibuat/diubah
+`README.md`, `CLAUDE.md`, `.gitignore`, `.gitattributes`, `.editorconfig`, `.github/workflows/ci.yml`,
+`apps/web/**` (scaffold + `src/lib/*`, `src/components/*`, `src/app/*`, `vitest.config.mts`, `.env.example`),
+`apps/api/**` (`app/main.py`, `app/core/*`, `app/api/health.py`, `tests/*`, `pyproject.toml`, `uv.lock`, `.env.example`).
+
+### Perintah yang dijalankan
+- `pnpm dlx create-next-app@latest web --ts --tailwind --eslint --app --src-dir --use-pnpm --yes`
+- `pnpm add ...` / `pnpm add -D ...`
+- `uv init --app --name knowbase-api --python 3.13` lalu `uv add ...`
+- Tes & cek (lihat di bawah), `pnpm build`, `uv run uvicorn app.main:app`, `pnpm start`, Chrome headless.
+
+### Tes yang dijalankan (hasil aktual)
+| Cek | Hasil |
+|---|---|
+| Backend `pytest` (15 tes: health, request-id, 404/405/422/500, CORS, config, docs production) | ✅ 15 passed |
+| Backend `ruff check`, `ruff format --check`, `mypy --strict` | ✅ bersih |
+| Frontend `vitest` (7 tes: env, api-client, komponen ApiStatus sukses & gagal) | ✅ 7 passed |
+| Frontend `eslint`, `prettier --check`, `tsc --noEmit` | ✅ bersih |
+| Frontend `next build` | ✅ sukses |
+| `curl /health` | ✅ 200 + `X-Request-ID` |
+| CORS preflight dari `http://localhost:3000` | ✅ diizinkan; origin lain tidak |
+| Browser (Chrome headless) membuka `localhost:3000` dengan backend hidup | ✅ "Backend terhubung · v0.1.0 · development" |
+| Browser dengan backend dimatikan | ✅ "Backend tidak dapat dihubungi" + tombol "Coba lagi" |
+
+### Error yang ditemui & solusinya
+1. `shadcn init` gagal: host `ui.shadcn.com` diblokir dari environment cloud Claude.
+   Solusi: kode komponen resmi diambil dari repo GitHub shadcn-ui (button, card, badge) dan `components.json` ditulis manual.
+   Di komputer Anda, `pnpm dlx shadcn@latest add <komponen>` tetap bisa dipakai.
+2. Vitest 5 / jsdom 31 butuh Node 24.15+, sedangkan environment memakai Node 22. Solusi: pakai Vitest 4 + jsdom 27 (mendukung Node 20/22/24).
+3. `tsc` tidak mengenal `LayoutProps` (tipe yang digenerate Next.js). Solusi: script `typecheck` menjalankan `next typegen` dulu.
+4. Tes health membaca settings global, bukan settings tes. Solusi: settings disimpan di `app.state` dan dibaca lewat dependency `SettingsDep`.
+
+### Isu tersisa
+- CI GitHub Actions baru akan terbukti setelah push pertama (dipantau).
+- `next.config.ts` memakai `cacheComponents` (default scaffold Next 16.5); perlu diperhatikan saat membuat halaman dengan data dinamis di Fase 2+.
+- Peringatan peer-dependency `eslint-plugin-import` vs ESLint 10 berasal dari scaffold resmi; tidak mempengaruhi lint.
+
+### Langkah berikutnya
+**Fase 2 — Database & Autentikasi**: butuh proyek Supabase.
