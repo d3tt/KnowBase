@@ -11,7 +11,9 @@ export default function LoginPage() {
     <Card>
       <RedirectIfSignedIn />
       <CardHeader>
-        <CardTitle className="text-xl">Masuk ke KnowBase</CardTitle>
+        <CardTitle className="text-xl">
+          <h1>Masuk ke KnowBase</h1>
+        </CardTitle>
         <CardDescription>Gunakan email dan password akun Anda.</CardDescription>
       </CardHeader>
       <CardContent>

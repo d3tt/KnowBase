@@ -89,7 +89,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-svh w-full">
-      <aside className="hidden w-60 shrink-0 flex-col gap-6 border-r bg-muted/30 py-5 md:flex">
+      <aside
+        aria-label="Navigasi samping"
+        className="hidden w-60 shrink-0 flex-col gap-6 border-r bg-muted/30 py-5 md:flex"
+      >
         <Brand />
         <div className="px-2">
           <NavLinks />
@@ -115,15 +118,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex-1" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-9 gap-2 px-2" aria-label="Menu akun">
-                <Avatar className="size-7">
+              <Button variant="ghost" className="h-9 gap-2 px-2">
+                <Avatar className="size-7" aria-hidden>
                   <AvatarFallback className="text-xs">
                     {initials(me.user.full_name, me.user.email)}
                   </AvatarFallback>
                 </Avatar>
-                <span className="hidden max-w-40 truncate text-sm sm:inline">
+                <span className="sr-only max-w-40 truncate text-sm sm:not-sr-only">
                   {me.user.full_name ?? me.user.email}
                 </span>
+                <span className="sr-only">, menu akun</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">

@@ -70,7 +70,11 @@ export function DocumentsView() {
   const { org } = useOrg();
   const manage = canManage(org.role);
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<string>(ALL);
+  // Bisa dibuka dari Dashboard dengan ?status=failed.
+  const [status, setStatus] = useState<string>(() => {
+    const raw = new URLSearchParams(window.location.search).get("status");
+    return raw && Object.hasOwn(STATUS_LABEL, raw) ? raw : ALL;
+  });
   // Bisa dibuka dari halaman Koleksi dengan ?collection=<id>.
   const [collectionId, setCollectionId] = useState<string>(
     () => new URLSearchParams(window.location.search).get("collection") ?? ALL,

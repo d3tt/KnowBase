@@ -31,7 +31,7 @@ def main() -> None:
         page = context.new_page()
         signup(page, "Dewi Lestari")
 
-        page.get_by_role("link", name="Dokumen").filter(visible=True).click()
+        page.get_by_role("navigation", name="Navigasi utama").filter(visible=True).get_by_role("link", name="Dokumen", exact=True).click()
         expect(page.get_by_role("heading", name="Belum ada dokumen")).to_be_visible()
         print("OK empty state")
 

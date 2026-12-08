@@ -17,11 +17,11 @@ def main() -> None:
         page = context.new_page()
         signup(page, "Rina Kusuma")
 
-        page.get_by_role("link", name="Chat").filter(visible=True).click()
+        page.get_by_role("navigation", name="Navigasi utama").filter(visible=True).get_by_role("link", name="Chat", exact=True).click()
         expect(page.get_by_text("Belum ada dokumen yang siap")).to_be_visible()
         print("OK empty state tanpa dokumen")
 
-        page.get_by_role("link", name="Dokumen").filter(visible=True).first.click()
+        page.get_by_role("navigation", name="Navigasi utama").filter(visible=True).get_by_role("link", name="Dokumen", exact=True).first.click()
         for name in ["Kebijakan Cuti Karyawan", "Panduan IT dan Keamanan Informasi", "Buku Panduan Karyawan"]:
             page.get_by_role("button", name="Unggah dokumen").click()
             page.get_by_label("Pilih file PDF").set_input_files(str(SAMPLES / f"{name}.pdf"))
@@ -30,7 +30,7 @@ def main() -> None:
         expect(page.get_by_text("Siap", exact=True)).to_have_count(3, timeout=30000)
         print("OK 3 dokumen diproses worker -> Siap")
 
-        page.get_by_role("link", name="Chat").filter(visible=True).click()
+        page.get_by_role("navigation", name="Navigasi utama").filter(visible=True).get_by_role("link", name="Chat", exact=True).click()
         expect(page.get_by_role("heading", name="Tanya dokumen perusahaan")).to_be_visible()
         page.screenshot(path=f"{SHOTS}/20-chat-empty.png")
 
