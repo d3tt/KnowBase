@@ -70,8 +70,9 @@ export function DashboardView() {
 
   const docs = documents.data?.items;
   const ready = docs?.filter((d) => d.status === "ready").length;
-  const inProgress = docs?.filter((d) => d.status === "pending" || d.status === "processing")
-    .length;
+  const inProgress = docs?.filter(
+    (d) => d.status === "pending" || d.status === "processing",
+  ).length;
   const failed = docs?.filter((d) => d.status === "failed").length ?? 0;
   const recent = conversations.data?.slice(0, 5);
   const manage = canManage(org.role);

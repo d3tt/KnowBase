@@ -91,7 +91,9 @@ export function ChatView() {
 
   return (
     <div className="-mx-4 -my-6 flex h-[calc(100svh-3.5rem)] md:-mx-8">
-      <aside aria-label="Riwayat percakapan" className="hidden w-64 shrink-0 border-r p-3 lg:block">{history}</aside>
+      <aside aria-label="Riwayat percakapan" className="hidden w-64 shrink-0 border-r p-3 lg:block">
+        {history}
+      </aside>
 
       <section className="flex min-w-0 flex-1 flex-col" aria-label="Percakapan">
         <div className="flex items-center gap-2 border-b px-4 py-2 lg:hidden">
@@ -238,7 +240,10 @@ export function ChatView() {
         </div>
       </section>
 
-      <aside aria-label="Sumber jawaban" className="hidden w-80 shrink-0 flex-col gap-3 overflow-y-auto border-l p-4 xl:flex">
+      <aside
+        aria-label="Sumber jawaban"
+        className="hidden w-80 shrink-0 flex-col gap-3 overflow-y-auto border-l p-4 xl:flex"
+      >
         <h2 className="text-sm font-semibold">Sumber</h2>
         {sources}
       </aside>

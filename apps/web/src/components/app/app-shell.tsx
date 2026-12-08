@@ -89,7 +89,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-svh w-full">
-      <aside aria-label="Navigasi samping" className="hidden w-60 shrink-0 flex-col gap-6 border-r bg-muted/30 py-5 md:flex">
+      <aside
+        aria-label="Navigasi samping"
+        className="hidden w-60 shrink-0 flex-col gap-6 border-r bg-muted/30 py-5 md:flex"
+      >
         <Brand />
         <div className="px-2">
           <NavLinks />
