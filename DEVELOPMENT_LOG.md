@@ -216,3 +216,35 @@ Konektor tersedia: Supabase, Vercel (bisa dipakai di Fase 2 & 9 dengan izin user
 ### Isu tersisa
 - Evaluasi dengan OpenAI sungguhan & kalibrasi threshold menunggu deploy (Fase 9): api.openai.com diblokir dari environment ini, dan butuh OpenAI API key.
 - Rate limiter di memori: bila API di-scale ke beberapa instance, pindahkan ke database/Redis.
+
+## Fase 5 — Antarmuka Chat (2026-12-08)
+
+### Yang dikerjakan
+- Halaman **Chat** (`/chat`, percakapan aktif di `?c=<id>`) dengan tiga kolom: riwayat percakapan, thread, dan panel **Sumber**.
+  Di layar kecil, riwayat dan sumber dibuka lewat panel geser.
+- **Streaming**: jawaban tampil kata demi kata lewat SSE (`fetch` + pembaca stream sendiri, karena `EventSource` tidak
+  bisa mengirim header Authorization). Tombol **Hentikan** membatalkan jawaban.
+- **Sitasi**: nomor `[n]` di jawaban menjadi tombol; klik untuk melihat judul dokumen, halaman, dan kutipan di panel
+  Sumber, plus tombol "Buka PDF halaman N" (signed URL, langsung ke halaman). Nomor yang tidak tervalidasi tidak bisa diklik.
+- Jawaban dirender sebagai teks aman (paragraf, daftar, **tebal**), tidak pernah sebagai HTML.
+- **Salin** jawaban beserta daftar sumbernya; **percakapan baru**; **riwayat** (ganti judul, hapus dengan konfirmasi);
+  pilihan collection untuk percakapan baru; contoh pertanyaan; pesan jelas bila belum ada dokumen yang siap,
+  bila jawaban tidak cukup informasi, dan bila AI gagal.
+- Menu navigasi: Dashboard · Chat · Dokumen.
+
+### Keputusan teknis
+- URL percakapan diperbarui dengan `history.pushState/replaceState` (didukung router Next.js) agar tidak memuat ulang halaman
+  saat percakapan baru dibuat di tengah streaming; `useSearchParams` dibungkus `Suspense` sesuai dokumentasi Next 16.
+- Teks dari `delta` hanya sementara; setelah event `done`, pesan diganti dengan versi final yang sitasinya sudah divalidasi server.
+
+### Error & perbaikan
+- Tombol kirim keluar dari kotak input (posisi absolut dihitung dari form yang juga berisi teks bantuan) → dibungkus elemen sendiri.
+- Tes E2E: locator ganda (label "Pertanyaan" juga cocok dengan tombol "Kirim pertanyaan") → pakai role `textbox`.
+
+### Tes (hasil aktual)
+| Cek | Hasil |
+|---|---|
+| Frontend vitest (31 tes; +9: parser SSE termasuk chunk terpotong & UTF-8 terbelah, klien chat & error 429, render jawaban/sitasi, anti-HTML, format salin) | ✅ 31 passed |
+| Frontend lint, prettier, typecheck, build | ✅ |
+| Backend (tidak berubah) | ✅ 91 passed |
+| E2E browser (`e2e/test_chat_flow.py`): tanpa dokumen → unggah 3 PDF → worker memproses → tanya → jawaban streaming bersitasi → panel sumber (judul, halaman 1, kutipan) → pertanyaan lanjutan → muat ulang (riwayat tetap) → pertanyaan di luar dokumen ("tidak cukup informasi", tanpa sitasi) → tampilan mobile | ✅ semua langkah (dengan penyedia AI `fake`) |

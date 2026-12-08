@@ -52,21 +52,10 @@ import {
 } from "@/hooks/use-documents";
 import { ApiError } from "@/lib/api-client";
 import { formatBytes, formatDateTime } from "@/lib/format";
+import { openInNewTab } from "@/lib/open-tab";
 import type { DocumentItem, DocumentStatus } from "@/lib/types";
 
 const ALL = "all";
-
-export function openInNewTab(getUrl: () => Promise<string>) {
-  // Buka tab dulu secara sinkron (agar tidak diblokir pop-up blocker), lalu isi alamatnya.
-  const tab = window.open("about:blank", "_blank");
-  if (tab) tab.opener = null;
-  getUrl()
-    .then((url) => {
-      if (tab) tab.location.href = url;
-      else window.location.href = url;
-    })
-    .catch(() => tab?.close());
-}
 
 export function DocumentsView() {
   const { org } = useOrg();
