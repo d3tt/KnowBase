@@ -24,6 +24,14 @@ async def request_context_middleware(
     duration_ms = (time.perf_counter() - start) * 1000
 
     response.headers["X-Request-ID"] = request_id
+    # Header keamanan dasar untuk semua respons API.
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    # Data API bersifat pribadi per user: jangan disimpan cache browser/proxy.
+    response.headers.setdefault("Cache-Control", "no-store")
+    if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=63072000")
     logger.info(
         "%s %s -> %s (%.1f ms) request_id=%s",
         request.method,
