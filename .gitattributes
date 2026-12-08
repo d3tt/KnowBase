@@ -1,0 +1,6 @@
+# Pakai LF di repo supaya konsisten antara Windows dan Linux.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.ico binary
