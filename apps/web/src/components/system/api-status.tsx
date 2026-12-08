@@ -18,7 +18,7 @@ export function ApiStatus() {
 
   if (isPending) {
     return (
-      <p role="status" className="text-muted-foreground flex items-center gap-2 text-sm">
+      <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
         <LoaderCircle className="size-4 animate-spin" aria-hidden />
         Memeriksa koneksi ke backend…
       </p>
@@ -29,11 +29,11 @@ export function ApiStatus() {
     const message = error instanceof ApiError ? error.message : "Terjadi kesalahan tak terduga.";
     return (
       <div role="alert" className="flex flex-col gap-3">
-        <p className="text-destructive flex items-center gap-2 text-sm font-medium">
+        <p className="flex items-center gap-2 text-sm font-medium text-destructive">
           <CircleAlert className="size-4" aria-hidden />
           Backend tidak dapat dihubungi
         </p>
-        <p className="text-muted-foreground text-sm">{message}</p>
+        <p className="text-sm text-muted-foreground">{message}</p>
         <Button
           variant="outline"
           size="sm"
@@ -50,7 +50,7 @@ export function ApiStatus() {
 
   return (
     <div role="status" className="flex flex-wrap items-center gap-2 text-sm">
-      <CircleCheck className="text-success size-4" aria-hidden />
+      <CircleCheck className="size-4 text-success" aria-hidden />
       <span className="font-medium">Backend terhubung</span>
       <Badge variant="secondary">v{data.version}</Badge>
       <Badge variant="outline">{data.environment}</Badge>

@@ -8,7 +8,7 @@ Rahasia memakai `SecretStr` supaya tidak sengaja tercetak di log.
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -29,9 +29,19 @@ class Settings(BaseSettings):
     )
 
     # --- Database & Supabase (dipakai mulai Fase 2) ---
+    # Contoh: postgresql+psycopg://knowbase_api:PASSWORD@HOST:5432/postgres
     database_url: SecretStr | None = None
+    db_pool_size: int = Field(default=5, ge=1, le=50)
     supabase_url: str | None = None
-    supabase_service_role_key: SecretStr | None = None
+    # Kunci publik (aman), dipakai untuk memverifikasi token lewat Supabase Auth bila perlu.
+    supabase_publishable_key: str | None = None
+    # Kunci rahasia (sb_secret_... atau service_role lama). HANYA di backend.
+    supabase_secret_key: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"),
+    )
+    # Opsional: secret JWT lama (HS256). Jika kosong, token HS256 diverifikasi lewat Supabase Auth.
+    supabase_jwt_secret: SecretStr | None = None
 
     # --- OpenAI (dipakai mulai Fase 4) ---
     openai_api_key: SecretStr | None = None
@@ -56,9 +66,18 @@ class Settings(BaseSettings):
             )
         return self
 
+    @field_validator("supabase_url", mode="before")
+    @classmethod
+    def _strip_url(cls, value: object) -> object:
+        return value.rstrip("/") if isinstance(value, str) else value
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def supabase_issuer(self) -> str | None:
+        return f"{self.supabase_url}/auth/v1" if self.supabase_url else None
 
 
 @lru_cache
