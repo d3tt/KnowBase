@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 DocumentStatus = Literal["pending", "processing", "ready", "failed"]
 
@@ -31,3 +31,8 @@ class DocumentList(BaseModel):
 class SignedUrlOut(BaseModel):
     url: str
     expires_in: int
+
+
+class DocumentUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=255)
+    collection_id: uuid.UUID | None = None

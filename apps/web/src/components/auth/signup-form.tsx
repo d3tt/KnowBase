@@ -12,7 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authErrorMessage } from "@/lib/auth-errors";
-import { signupSchema, type SignupValues } from "@/lib/auth-schemas";
+import { safeNextPath, signupSchema, type SignupValues } from "@/lib/auth-schemas";
 import { getSupabase } from "@/lib/supabase";
 
 export function SignupForm() {
@@ -45,7 +45,7 @@ export function SignupForm() {
       return;
     }
     if (data.session) {
-      router.replace("/dashboard");
+      router.replace(safeNextPath(new URLSearchParams(window.location.search).get("next")));
     } else {
       setSentTo(values.email);
     }

@@ -58,7 +58,7 @@ def ensure_collection(db: Session, org_id: uuid.UUID, collection_id: uuid.UUID) 
         )
     )
     if found is None:
-        raise AppError(404, "collection_not_found", "Collection tidak ditemukan.")
+        raise AppError(404, "collection_not_found", "Koleksi tidak ditemukan.")
 
 
 def create_conversation(

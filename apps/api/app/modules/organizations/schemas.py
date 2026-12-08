@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -41,3 +42,7 @@ class MemberOut(BaseModel):
     full_name: str | None
     role: str
     joined_at: datetime
+
+
+class MemberRoleUpdate(BaseModel):
+    role: Literal["owner", "admin", "member"]

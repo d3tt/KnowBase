@@ -248,3 +248,36 @@ Konektor tersedia: Supabase, Vercel (bisa dipakai di Fase 2 & 9 dengan izin user
 | Frontend lint, prettier, typecheck, build | ✅ |
 | Backend (tidak berubah) | ✅ 91 passed |
 | E2E browser (`e2e/test_chat_flow.py`): tanpa dokumen → unggah 3 PDF → worker memproses → tanya → jawaban streaming bersitasi → panel sumber (judul, halaman 1, kutipan) → pertanyaan lanjutan → muat ulang (riwayat tetap) → pertanyaan di luar dokumen ("tidak cukup informasi", tanpa sitasi) → tampilan mobile | ✅ semua langkah (dengan penyedia AI `fake`) |
+
+## Fase 6 — Knowledge Management, Peran & Undangan (2026-12-08)
+
+### Yang dikerjakan
+- **Koleksi** (= kategori dokumen): halaman Koleksi dengan buat/ubah/hapus (admin/owner). Koleksi yang masih berisi
+  dokumen tidak bisa dihapus (agar file tidak ikut terhapus diam-diam), dan organisasi selalu punya minimal satu koleksi.
+- **Ubah dokumen**: ganti judul dan pindah koleksi. Saat dipindah, kolom koleksi di semua chunk ikut diperbarui
+  dalam transaksi yang sama, sehingga filter koleksi di chat langsung benar.
+- **Peran** owner/admin/member ditegakkan di backend:
+  owner mengatur peran; admin mengelola dokumen/koleksi dan mengundang anggota biasa; member bertanya & melihat dokumen.
+  Organisasi tidak pernah kehilangan owner terakhir. Anggota yang dikeluarkan/keluar kehilangan akses (404) dan
+  riwayat chat-nya di organisasi itu dihapus.
+- **Undangan** (tabel baru `organization_invitations`, migrasi `20261208000400`): admin membuat tautan undangan untuk
+  email tertentu (berlaku 7 hari). Token acak 256-bit; database hanya menyimpan **hash SHA-256**-nya; tautan
+  `/invite#token` memakai bagian `#` sehingga token tidak terkirim ke server/log; token dikirim ke API lewat body POST.
+  Penerima harus masuk dengan email yang sama. Penerima yang belum punya akun bisa daftar lalu otomatis kembali ke undangan.
+- Halaman **Tim**: ganti nama organisasi, undang (salin tautan), undangan tertunda (batalkan), daftar anggota
+  (ubah peran, keluarkan, keluar sendiri). **Ganti organisasi** di menu akun untuk user dengan lebih dari satu organisasi.
+- Istilah "collection" di UI diganti "Koleksi".
+
+### Keputusan teknis
+- "Kategori" pada rencana diwujudkan sebagai Koleksi (satu konsep, bukan dua) agar sederhana.
+- Undangan via tautan yang dibagikan admin (belum kirim email otomatis): tidak butuh layanan email untuk MVP.
+  Bisa ditambah kemudian (mis. Supabase Auth invite / Resend).
+
+### Tes (hasil aktual)
+| Cek | Hasil |
+|---|---|
+| Backend pytest (98 tes; +7 skenario besar: CRUD koleksi & aturannya, pindah dokumen + chunk, aturan peran & owner terakhir, aturan mengeluarkan anggota, alur undangan lengkap termasuk email salah/kedaluwarsa/dipakai ulang/dibatalkan, token tidak tersimpan mentah) | ✅ 98 passed |
+| ruff, ruff format, mypy | ✅ |
+| Frontend vitest (38 tes; +7: token undangan di hash & kedaluwarsa, aturan tombol keluarkan) + lint + typecheck + build | ✅ |
+| E2E browser `e2e/test_team_flow.py`: buat koleksi → pindah & ganti judul dokumen → buat undangan → penerima buka tautan, daftar, terima → member tidak melihat tombol unggah → ganti organisasi → owner ubah peran & keluarkan | ✅ semua langkah |
+| E2E regresi (auth, dokumen, chat) | ✅ |

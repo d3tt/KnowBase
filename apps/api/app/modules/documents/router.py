@@ -8,7 +8,13 @@ from app.core.deps import CurrentUser, DbSession, OrgAdmin, OrgMember, SettingsD
 from app.core.errors import AppError
 from app.core.storage import StorageBackend, StorageError
 from app.modules.documents import service
-from app.modules.documents.schemas import DocumentList, DocumentOut, DocumentStatus, SignedUrlOut
+from app.modules.documents.schemas import (
+    DocumentList,
+    DocumentOut,
+    DocumentStatus,
+    DocumentUpdate,
+    SignedUrlOut,
+)
 from app.modules.documents.validation import validate_pdf
 
 router = APIRouter(tags=["documents"])
@@ -87,6 +93,24 @@ async def upload_document(
 
 @router.get("/orgs/{org_id}/documents/{document_id}", response_model=DocumentOut)
 def get_document(document_id: uuid.UUID, membership: OrgMember, db: DbSession) -> DocumentOut:
+    return service.get_document(db, membership.organization_id, document_id)
+
+
+@router.patch("/orgs/{org_id}/documents/{document_id}", response_model=DocumentOut)
+def update_document(
+    document_id: uuid.UUID, body: DocumentUpdate, membership: OrgAdmin, db: DbSession
+) -> DocumentOut:
+    """Ganti judul dan/atau pindahkan dokumen ke koleksi lain (chunk ikut dipindah)."""
+    doc = service.get_document_row(db, membership.organization_id, document_id)
+    if body.title is not None:
+        title = " ".join(body.title.split())
+        if not title:
+            raise AppError(422, "validation_error", "Judul tidak boleh kosong.")
+        doc.title = title
+    if body.collection_id is not None and body.collection_id != doc.collection_id:
+        collection = service.resolve_collection(db, membership.organization_id, body.collection_id)
+        service.move_document(db, doc, collection.id)
+    db.commit()
     return service.get_document(db, membership.organization_id, document_id)
 
 

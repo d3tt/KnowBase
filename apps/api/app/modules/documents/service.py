@@ -1,13 +1,13 @@
 import logging
 import uuid
 
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import Select, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased
 
 from app.core.errors import AppError
 from app.core.storage import StorageBackend, StorageError
-from app.db.models import Collection, Document, Profile
+from app.db.models import Collection, Document, DocumentChunk, Profile
 from app.modules.documents.schemas import DocumentOut
 from app.modules.documents.validation import ValidatedPdf, clean_title, safe_filename
 
@@ -94,7 +94,7 @@ def resolve_collection(
         query = query.order_by(Collection.created_at)
     collection = db.scalars(query.limit(1)).first()
     if collection is None:
-        raise AppError(404, "collection_not_found", "Collection tidak ditemukan.")
+        raise AppError(404, "collection_not_found", "Koleksi tidak ditemukan.")
     return collection
 
 
@@ -163,3 +163,13 @@ def delete_document(
     except StorageError as exc:
         # Data di database sudah terhapus; file yatim dicatat untuk dibersihkan manual.
         logger.error("File gagal dihapus dari storage path=%s: %s", path, exc)
+
+
+def move_document(db: Session, doc: Document, collection_id: uuid.UUID) -> None:
+    """Pindah koleksi: kolom collection_id di chunk juga diperbarui (dipakai filter pencarian)."""
+    doc.collection_id = collection_id
+    db.execute(
+        update(DocumentChunk)
+        .where(DocumentChunk.document_id == doc.id)
+        .values(collection_id=collection_id)
+    )
