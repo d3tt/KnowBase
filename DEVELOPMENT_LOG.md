@@ -102,3 +102,48 @@ Konektor tersedia: Supabase, Vercel (bisa dipakai di Fase 2 & 9 dengan izin user
 
 ### Langkah berikutnya
 **Fase 2 — Database & Autentikasi**: butuh proyek Supabase.
+
+## Fase 2 — Database & Autentikasi (2026-12-08)
+
+### Keputusan teknis
+- **Proyek Supabase** `knowbase` dibuat (paket gratis, region `ap-southeast-1` Singapura, terdekat ke Indonesia).
+- **Migrasi = file SQL** di `supabase/migrations/` (bukan Alembic). Satu sumber kebenaran yang bisa diterapkan ke Supabase
+  (MCP / `supabase db push`) dan ke Postgres lokal/CI (`uv run python -m app.db.migrate --shim`). Alembic dihapus dari rencana.
+- **Role database khusus `knowbase_api`** (bukan superuser `postgres`) untuk backend. RLS aktif di semua tabel; role ini punya
+  policy akses penuh, sedangkan `anon`/`authenticated` tidak punya akses (kecuali membaca/mengubah profil sendiri).
+- **Foreign key gabungan** `(organization_id, id)` mencegah data "nyasar" antar organisasi di level database
+  (mis. dokumen tidak bisa ditaruh di collection milik organisasi lain).
+- **Trigger pendaftaran**: user baru otomatis mendapat profil, organisasi pribadi (role owner) dan collection "Umum".
+- **Verifikasi token** di FastAPI: JWKS (ES256/RS256) diverifikasi lokal; token HS256 diverifikasi dengan secret bila ada,
+  atau ditanyakan ke Supabase Auth (`/auth/v1/user`) dengan cache 60 detik. Tidak ada rahasia di frontend.
+- **Frontend auth**: `@supabase/supabase-js` (PKCE) hanya untuk login; data selalu lewat FastAPI. Penjaga halaman di sisi klien
+  (`AppGate`) hanya untuk UX; keamanan ditegakkan backend. Paket `@supabase/ssr` dihapus karena tidak diperlukan.
+- Akses non-anggota ke organisasi dibalas **404** (bukan 403) agar keberadaan organisasi lain tidak bocor.
+
+### Keterbatasan environment & solusinya
+- Dari environment cloud Claude, `*.supabase.co` dan `api.openai.com` **diblokir**. Solusi:
+  - Migrasi diterapkan ke Supabase lewat konektor Supabase (MCP), lalu diverifikasi dengan query & Supabase advisor.
+  - Pengembangan & tes memakai Postgres+pgvector di Docker dan **mock Supabase Auth** (`apps/api/devtools/mock_supabase_auth.py`)
+    yang menandatangani token ES256 persis seperti Supabase, sehingga jalur verifikasi JWKS asli ikut teruji.
+- Satu migrasi kecil (`20261208000300`, index tambahan) belum terpasang di Supabase karena konektor meminta konfirmasi;
+  akan diterapkan ulang (versi tanpa `drop index`).
+
+### File utama
+`supabase/migrations/*.sql`, `supabase/local/00_supabase_shim.sql`, `apps/api/app/core/{auth,deps,config}.py`,
+`apps/api/app/db/{session,models,migrate}.py`, `apps/api/app/modules/organizations/*`, `apps/api/devtools/mock_supabase_auth.py`,
+`apps/web/src/{lib/supabase.ts, components/auth/*, components/app/*, app/(auth)/*, app/(app)/*, app/auth/callback}`,
+`e2e/test_auth_flow.py`, CI (service Postgres).
+
+### Tes (hasil aktual)
+| Cek | Hasil |
+|---|---|
+| Backend pytest (38 tes: JWT ES256/HS256/remote, klaim salah, alg none, isolasi organisasi, peran, RLS anon/authenticated, role API tak bisa baca `auth.users`) | ✅ 38 passed |
+| Backend ruff, mypy strict | ✅ |
+| Frontend vitest (19 tes: schema & open-redirect, form login, pesan error) | ✅ 19 passed |
+| Frontend lint, typecheck, build | ✅ |
+| Supabase: 9 tabel, RLS aktif di 9/9, pgvector 0.8.2, bucket `documents` private, security advisor | ✅ 0 temuan keamanan |
+| E2E browser (Playwright + Chrome): daftar → dashboard → keluar → proteksi halaman → password salah → login → menu mobile | ✅ semua langkah |
+
+### Isu tersisa
+- Login sungguhan ke Supabase belum bisa diuji dari environment ini (jaringan diblokir); akan diverifikasi setelah deploy (Fase 9).
+- Pengaturan Supabase Auth (Site URL, redirect URL, konfirmasi email) harus disesuaikan dengan domain produksi di Fase 9.

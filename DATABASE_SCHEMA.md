@@ -1,6 +1,6 @@
 # KnowBase — Database Schema
 
-> Status: rancangan Fase 0. SQL final akan dibuat sebagai migrasi di Fase 2 dan dites di Postgres + pgvector.
+> Status: **diterapkan di Supabase (Fase 2)**. SQL sumber: `supabase/migrations/`. Dites di Postgres 17 + pgvector lokal dan CI.
 > Database: Supabase Postgres, ekstensi `vector` (pgvector), `pgcrypto` untuk `gen_random_uuid()`.
 
 ## 1. Diagram relasi
@@ -148,6 +148,11 @@ LIMIT :top_k;
 Semua nilai dikirim sebagai parameter terikat (aman dari SQL injection).
 
 ## 4. Row Level Security
+
+Catatan implementasi Fase 2: backend terhubung sebagai role `knowbase_api` (LOGIN, bukan superuser) yang memiliki
+policy `for all using (true)` di tabel aplikasi; password role diatur saat deploy dan tidak pernah di-commit.
+Kolom tambahan dibanding rancangan: `profiles.email`, `documents.locked_at`, foreign key gabungan `(organization_id, id)`.
+
 
 - `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` di semua tabel publik.
 - Frontend **tidak** membaca tabel langsung; semua lewat FastAPI. Karena itu tidak ada policy untuk role

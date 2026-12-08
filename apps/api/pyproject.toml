@@ -9,8 +9,10 @@ dependencies = [
     "fastapi>=0.165.2",
     "httpx>=0.29.0",
     "openai>=3.66.0",
+    "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.4",
+    "pyjwt[crypto]>=2.15.1",
     "pymupdf>=2.2",
     "sqlalchemy>=2",
     "uvicorn[standard]>=0.56.0",
@@ -34,6 +36,10 @@ target-version = "py313"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "RUF"]
 ignore = ["S101"]  # assert boleh dipakai (terutama di tes)
+
+[tool.ruff.lint.per-file-ignores]
+# Tes boleh memakai kredensial palsu & SQL dinamis dengan nilai konstan.
+"tests/**" = ["S105", "S106", "S107", "S608", "E501"]
 
 [tool.mypy]
 python_version = "3.13"

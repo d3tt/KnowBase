@@ -1,6 +1,9 @@
 import { BookOpenText, FileSearch, MessagesSquare, ShieldCheck } from "lucide-react";
 
+import Link from "next/link";
+
 import { ApiStatus } from "@/components/system/api-status";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const pillars = [
@@ -30,22 +33,28 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-6 py-16">
       <header className="flex flex-col gap-3">
-        <p className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
           Enterprise AI Knowledge System
         </p>
         <h1 className="text-4xl font-semibold tracking-tight">KnowBase</h1>
-        <p className="text-muted-foreground max-w-2xl text-lg">
+        <p className="max-w-2xl text-lg text-muted-foreground">
           Satu tempat untuk menemukan jawaban dari dokumen internal perusahaan, lengkap dengan
           sumber dan halamannya.
         </p>
+        <div className="flex flex-wrap gap-3 pt-2">
+          <Button asChild size="lg">
+            <Link href="/signup">Mulai gratis</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/login">Masuk</Link>
+          </Button>
+        </div>
       </header>
 
       <Card>
         <CardHeader>
           <CardTitle>Status sistem</CardTitle>
-          <CardDescription>
-            Fase 1: kerangka aplikasi. Fitur utama menyusul per fase.
-          </CardDescription>
+          <CardDescription>Koneksi ke backend KnowBase.</CardDescription>
         </CardHeader>
         <CardContent>
           <ApiStatus />
@@ -59,10 +68,10 @@ export default function Home() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {pillars.map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex gap-3 rounded-lg border p-4">
-              <Icon className="text-muted-foreground mt-0.5 size-5 shrink-0" aria-hidden />
+              <Icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
               <div className="flex flex-col gap-1">
                 <h3 className="font-medium">{title}</h3>
-                <p className="text-muted-foreground text-sm">{text}</p>
+                <p className="text-sm text-muted-foreground">{text}</p>
               </div>
             </li>
           ))}
