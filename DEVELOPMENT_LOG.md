@@ -174,3 +174,45 @@ Konektor tersedia: Supabase, Vercel (bisa dipakai di Fase 2 & 9 dengan izin user
 | Backend pytest (56 tes; +18 untuk dokumen: validasi magic bytes/ukuran/rusak/terenkripsi/halaman, duplikat, izin peran, akses lintas organisasi, upload ke collection org lain, signed URL & tautan dipalsukan, hapus file) | ✅ 56 passed |
 | Frontend vitest (22 tes) + lint + typecheck + build | ✅ |
 | E2E browser: halaman kosong → validasi file .txt → unggah PDF → tolak duplikat → pencarian → buka PDF (signed URL) → hapus | ✅ |
+
+## Fase 4 — Pipeline RAG (2026-12-08)
+
+### Yang dikerjakan
+- **Ingestion**: ekstraksi per halaman (PyMuPDF), pembersihan teks (header/footer berulang, nomor halaman,
+  hyphenation, penggabungan baris), chunking per halaman berbasis karakter (1600/overlap 200), embedding batch,
+  simpan ke pgvector dalam satu transaksi. Antrian di tabel `documents` dengan `SKIP LOCKED`, retry 3x untuk
+  error sementara, pesan jelas untuk PDF hasil scan. Worker thread berjalan otomatis bersama API.
+- **Penyedia AI** di balik antarmuka (`ai/providers.py`): OpenAI (Responses API streaming, `store=False`) dan
+  penyedia `fake` untuk development/tes tanpa internet (ditolak di production).
+- **Pencarian vektor** dengan filter organisasi/collection/status di dalam SQL + `hnsw.iterative_scan`.
+- **Chat RAG** (`POST /orgs/{org}/chat`, SSE): prompt dengan sumber bernomor, perlindungan prompt injection,
+  sentinel "tidak cukup informasi" yang tidak pernah tampil, **validasi sitasi** server-side, tanpa panggilan LLM
+  bila tidak ada sumber relevan, konteks pertanyaan lanjutan, riwayat percakapan (pribadi per user),
+  ganti judul/hapus percakapan, endpoint pencarian untuk debugging.
+- **Rate limit** per user (chat 20/menit, unggah 10/menit; di memori, cukup untuk 1 instance).
+- **Evaluasi**: 24 pertanyaan (`app/eval/questions.json`) + script `python -m app.eval.run`. Dokumentasi: `docs/RAG.md`.
+
+### Keputusan teknis
+- **Teks + penanda `[n]` + sentinel, bukan JSON structured output**: supaya jawaban bisa di-stream kata demi kata;
+  backend tetap memvalidasi setiap nomor sitasi.
+- **Chunk berbasis karakter, bukan token (`tiktoken`)**: deterministik, tanpa unduhan tokenizer; ~4 karakter ≈ 1 token.
+- **`RAG_MIN_SIMILARITY` diturunkan ke 0.2** sampai dikalibrasi dengan OpenAI sungguhan (Fase 9).
+- Percakapan bersifat pribadi: anggota lain di organisasi yang sama mendapat 404.
+
+### Error & perbaikan
+- mypy: `**kwargs` ke `responses.create` tidak cocok dengan overload → parameter `reasoning` dikirim eksplisit
+  (`openai.omit` bila kosong).
+- **Bug retry ditemukan oleh tes**: jumlah percobaan selalu terbaca 1 karena objek ORM di memori basi (klaim job
+  memakai SQL mentah, dan rollback tanpa transaksi aktif tidak me-refresh objek) → dokumen dicoba ulang tanpa
+  henti. Perbaikan: baca ulang `attempts` langsung dari database dan `populate_existing=True`.
+
+### Tes (hasil aktual)
+| Cek | Hasil |
+|---|---|
+| Backend pytest (91 tes; +35: pembersihan & chunking, validasi sitasi, prompt injection, sentinel, alur chat SSE, sitasi halaman tepat, isolasi pencarian antar organisasi, percakapan pribadi, dokumen pending tidak dicari, filter collection, retry, rate limit, AI tidak dikonfigurasi, AI error) | ✅ 91 passed |
+| ruff, ruff format, mypy | ✅ |
+| Evaluasi dengan penyedia `fake` | recall@1 0.95 · MRR 0.975 · jawaban 0.79 · sitasi 0.80 (hanya uji alur) |
+
+### Isu tersisa
+- Evaluasi dengan OpenAI sungguhan & kalibrasi threshold menunggu deploy (Fase 9): api.openai.com diblokir dari environment ini, dan butuh OpenAI API key.
+- Rate limiter di memori: bila API di-scale ke beberapa instance, pindahkan ke database/Redis.

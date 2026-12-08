@@ -43,10 +43,34 @@ class Settings(BaseSettings):
     # Opsional: secret JWT lama (HS256). Jika kosong, token HS256 diverifikasi lewat Supabase Auth.
     supabase_jwt_secret: SecretStr | None = None
 
-    # --- OpenAI (dipakai mulai Fase 4) ---
+    # --- AI ---
+    # "openai" (produksi) atau "fake" (development/tes tanpa internet; dilarang di production).
+    ai_provider: Literal["openai", "fake"] = "openai"
     openai_api_key: SecretStr | None = None
+    openai_timeout_seconds: float = Field(default=60.0, ge=5, le=300)
     chat_model: str = "gpt-6.2-sol"
+    # Opsional: "low"/"medium"/"high" untuk model yang mendukung reasoning. Kosong = default.
+    chat_reasoning_effort: str | None = None
+    chat_max_output_tokens: int = Field(default=1200, ge=100, le=8000)
     embedding_model: str = "text-embedding-3-small"
+
+    # --- RAG (bisa diubah tanpa mengubah kode) ---
+    rag_top_k: int = Field(default=8, ge=1, le=30)
+    # Ambang kemiripan cosine minimum. Kalibrasi dengan `python -m app.eval.run` (docs/RAG.md).
+    rag_min_similarity: float = Field(default=0.2, ge=0.0, le=1.0)
+    rag_max_context_chars: int = Field(default=14000, ge=1000, le=100000)
+    chunk_target_chars: int = Field(default=1600, ge=300, le=8000)
+    chunk_overlap_chars: int = Field(default=200, ge=0, le=2000)
+    max_question_chars: int = Field(default=2000, ge=50, le=10000)
+
+    # --- Batas laju (per user, per menit; disimpan di memori proses) ---
+    chat_rate_limit_per_minute: int = Field(default=20, ge=1, le=1000)
+    upload_rate_limit_per_minute: int = Field(default=10, ge=1, le=1000)
+
+    # --- Worker pemrosesan dokumen ---
+    run_worker: bool = True
+    worker_poll_seconds: float = Field(default=5.0, ge=0.5, le=300)
+    worker_max_attempts: int = Field(default=3, ge=1, le=10)
 
     # --- Penyimpanan file ---
     # "supabase" (produksi) atau "local" (development/tes, file disimpan di disk).
@@ -70,6 +94,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _production_guards(self) -> "Settings":
+        if self.app_env == "production" and self.ai_provider == "fake":
+            raise ValueError("AI_PROVIDER=fake tidak boleh dipakai di production.")
+        if self.chunk_overlap_chars >= self.chunk_target_chars:
+            raise ValueError("CHUNK_OVERLAP_CHARS harus lebih kecil dari CHUNK_TARGET_CHARS.")
         if self.app_env == "production" and self.storage_backend == "local":
             raise ValueError("STORAGE_BACKEND=local tidak boleh dipakai di production.")
         if self.app_env == "production" and ("*" in self.cors_origins or not self.cors_origins):

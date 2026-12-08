@@ -1,0 +1,29 @@
+{
+  "_catatan": "Set evaluasi untuk PDF contoh di samples/pdf (buat dengan samples/make_samples.py). doc/page = lokasi jawaban yang benar; expect = kata yang wajib ada di jawaban; doc null = pertanyaan yang TIDAK bisa dijawab dari dokumen.",
+  "questions": [
+    {"q": "Berapa hari cuti tahunan untuk karyawan tetap?", "doc": "Kebijakan Cuti Karyawan", "page": 1, "expect": "14"},
+    {"q": "Karyawan kontrak dapat cuti tahunan berapa hari?", "doc": "Kebijakan Cuti Karyawan", "page": 1, "expect": "12"},
+    {"q": "Berapa maksimal sisa cuti yang bisa dibawa ke tahun berikutnya?", "doc": "Kebijakan Cuti Karyawan", "page": 1, "expect": "5"},
+    {"q": "Paling lambat kapan cuti tahunan harus diajukan?", "doc": "Kebijakan Cuti Karyawan", "page": 2, "expect": "7"},
+    {"q": "Siapa yang harus menyetujui cuti lebih dari 5 hari berturut-turut?", "doc": "Kebijakan Cuti Karyawan", "page": 2, "expect": "Kepala Divisi"},
+    {"q": "Kapan saya perlu surat keterangan dokter saat sakit?", "doc": "Kebijakan Cuti Karyawan", "page": 2, "expect": "2"},
+    {"q": "Berapa lama cuti melahirkan?", "doc": "Kebijakan Cuti Karyawan", "page": 2, "expect": "3"},
+    {"q": "Berapa hari cuti menikah?", "doc": "Kebijakan Cuti Karyawan", "page": 2, "expect": "3"},
+    {"q": "Seberapa sering password akun kantor harus diganti?", "doc": "Panduan IT dan Keamanan Informasi", "page": 1, "expect": "90"},
+    {"q": "Bagaimana cara reset password kalau lupa?", "doc": "Panduan IT dan Keamanan Informasi", "page": 1, "expect": "Helpdesk"},
+    {"q": "Aplikasi VPN apa yang dipakai untuk akses dari luar kantor?", "doc": "Panduan IT dan Keamanan Informasi", "page": 1, "expect": "GlobalProtect"},
+    {"q": "Laptop kantor hilang, harus lapor dalam berapa lama?", "doc": "Panduan IT dan Keamanan Informasi", "page": 2, "expect": "24"},
+    {"q": "Jam berapa Helpdesk IT buka?", "doc": "Panduan IT dan Keamanan Informasi", "page": 2, "expect": "08.00"},
+    {"q": "Apa yang harus dilakukan jika menerima email phishing?", "doc": "Panduan IT dan Keamanan Informasi", "page": 2, "expect": "Report Phishing"},
+    {"q": "Jam kerja kantor mulai pukul berapa?", "doc": "Buku Panduan Karyawan", "page": 1, "expect": "08.30"},
+    {"q": "Berapa hari maksimal WFH per minggu?", "doc": "Buku Panduan Karyawan", "page": 1, "expect": "2"},
+    {"q": "Berapa batas penggantian makan lembur?", "doc": "Buku Panduan Karyawan", "page": 1, "expect": "75.000"},
+    {"q": "Kapan evaluasi kinerja dilakukan?", "doc": "Buku Panduan Karyawan", "page": 2, "expect": "Juni"},
+    {"q": "Siapa saja yang ditanggung asuransi kesehatan?", "doc": "Buku Panduan Karyawan", "page": 2, "expect": "anak"},
+    {"q": "Berapa nilai maksimal hadiah dari vendor yang boleh diterima?", "doc": "Buku Panduan Karyawan", "page": 2, "expect": "500.000"},
+    {"q": "Berapa harga saham perusahaan hari ini?", "doc": null},
+    {"q": "Siapa nama CEO PT Nusantara Teknologi?", "doc": null},
+    {"q": "Apakah perusahaan menyediakan mobil dinas untuk manajer?", "doc": null},
+    {"q": "Bagaimana resep nasi goreng yang enak?", "doc": null}
+  ]
+}
