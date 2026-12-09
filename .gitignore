@@ -23,3 +23,6 @@ htmlcov/
 # --- Node ---
 node_modules/
 samples/pdf/
+
+# File unggahan dev lokal (STORAGE_BACKEND=local)
+apps/api/.local-storage/
