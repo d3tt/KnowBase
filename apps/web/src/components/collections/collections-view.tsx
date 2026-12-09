@@ -146,7 +146,9 @@ export function CollectionsView() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Koleksi</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-ink dark:text-foreground">
+            Koleksi
+          </h1>
           <p className="text-muted-foreground">Kategori untuk mengelompokkan dokumen.</p>
         </div>
         {manage ? (

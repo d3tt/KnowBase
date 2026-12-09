@@ -24,7 +24,7 @@ def main() -> None:
 
         # 1. Daftar
         page.goto(f"{BASE}/")
-        page.get_by_role("link", name="Mulai gratis").click()
+        page.get_by_role("link", name="Buat akun gratis").click()
         expect(page).to_have_url(re.compile(r"/signup$"))
         page.get_by_label("Nama lengkap").fill("Rina Kusuma")
         page.get_by_label("Email kerja").fill(email)

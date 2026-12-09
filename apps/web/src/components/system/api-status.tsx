@@ -9,12 +9,46 @@ import { ApiError } from "@/lib/api-client";
 import { fetchHealth } from "@/lib/health";
 
 /** Menampilkan apakah backend FastAPI bisa dihubungi. */
-export function ApiStatus() {
+export function ApiStatus({ compact = false }: { compact?: boolean }) {
   const { data, error, isPending, isFetching, refetch } = useQuery({
     queryKey: ["health"],
     queryFn: fetchHealth,
     retry: false,
   });
+
+  if (compact) {
+    const state = isPending ? "pending" : error ? "error" : "ok";
+    return (
+      <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+        <span
+          aria-hidden
+          className={
+            state === "ok"
+              ? "size-2 rounded-full bg-success"
+              : state === "error"
+                ? "size-2 rounded-full bg-destructive"
+                : "size-2 animate-pulse rounded-full bg-muted-foreground"
+          }
+        />
+        {state === "ok"
+          ? "Layanan berjalan normal"
+          : state === "error"
+            ? "Backend tidak dapat dihubungi"
+            : "Memeriksa layanan…"}
+        {state === "error" ? (
+          <Button
+            variant="link"
+            size="sm"
+            className="h-auto p-0"
+            onClick={() => refetch()}
+            disabled={isFetching}
+          >
+            Coba lagi
+          </Button>
+        ) : null}
+      </p>
+    );
+  }
 
   if (isPending) {
     return (

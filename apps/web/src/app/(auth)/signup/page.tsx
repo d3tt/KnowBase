@@ -8,17 +8,17 @@ export const metadata: Metadata = { title: "Daftar" };
 
 export default function SignupPage() {
   return (
-    <Card>
+    <Card className="border-0 bg-transparent py-0 shadow-none">
       <RedirectIfSignedIn />
-      <CardHeader>
-        <CardTitle className="text-xl">
+      <CardHeader className="px-0">
+        <CardTitle className="text-2xl font-bold tracking-tight">
           <h1>Buat akun KnowBase</h1>
         </CardTitle>
         <CardDescription>
           Workspace organisasi Anda dibuat otomatis setelah mendaftar.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-0">
         <SignupForm />
       </CardContent>
     </Card>

@@ -72,8 +72,8 @@ export function AnswerText({ text, citationNumbers = [], activeCitation, onCitat
             aria-label={`Lihat sumber ${n}`}
             aria-pressed={activeCitation === n}
             className={cn(
-              "mx-0.5 inline-flex h-5 min-w-5 -translate-y-0.5 items-center justify-center rounded-full border px-1 align-middle text-[11px] leading-none font-semibold transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-              activeCitation === n && "bg-primary text-primary-foreground",
+              "mx-0.5 inline-flex h-5 min-w-5 -translate-y-0.5 items-center justify-center rounded-sm bg-mark-soft px-1 align-middle text-[11px] leading-none font-bold text-mark-foreground ring-1 ring-mark transition-colors hover:bg-mark focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              activeCitation === n && "bg-mark ring-2 ring-mark-foreground/60",
             )}
           >
             {n}

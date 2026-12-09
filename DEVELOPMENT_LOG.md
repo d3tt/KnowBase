@@ -331,3 +331,17 @@ Konektor tersedia: Supabase, Vercel (bisa dipakai di Fase 2 & 9 dengan izin user
 | Audit aksesibilitas (desktop + mobile) | ✅ 0 pelanggaran serius/kritis |
 | E2E auth, dokumen, chat, tim | ✅ |
 | Frontend vitest + lint + typecheck + build + check:secrets | ✅ 38 passed |
+
+## Fase 9 — Deploy & Rancangan UI Baru (2026-12-09)
+
+**Deploy (Vercel + Supabase)**
+- Frontend: project Vercel `knowbase` → https://knowbase-lemon.vercel.app. Backend: project `knowbase-api` (FastAPI, region sin1) → https://knowbase-api.vercel.app.
+- Backend memakai `INGEST_MODE=inline`: Vercel tidak punya proses latar yang hidup terus, jadi antrean ingestion diproses lewat background task setelah unggah/reprocess/list. Batas unggah 4 MB (batas body Vercel ±4,5 MB).
+- Masalah "Backend tidak dapat dihubungi": frontend dibuka dari URL deployment (`knowbase-xxxxxxxxx-det13.vercel.app`) yang tidak ada di `CORS_ORIGINS`. Solusi (PR #12): setting `CORS_ORIGIN_REGEX` yang ketat (wajib `^...$`, tanpa `.*`) untuk semua URL deployment/alias project web ini.
+
+**Rancangan UI baru — konsep "arsip yang bisa ditanya"**
+- Warna: tinta biru-tua untuk struktur & aksi, latar "kertas" dingin, dan **stabilo kuning khusus untuk bukti/sitasi** (nomor sumber, kutipan). Stabilo sengaja tidak dipakai untuk dekorasi lain supaya mata langsung menemukan bukti.
+- Huruf: Plus Jakarta Sans (antarmuka; dirancang untuk Jakarta) dan Source Serif 4 khusus untuk kutipan isi dokumen, agar "suara dokumen" terbedakan dari jawaban AI.
+- Landing: contoh jawaban nyata dari PDF contoh (cuti 14 hari, halaman 1) dengan kutipan berstabilo; "Cara kerjanya" 3 langkah; status layanan di footer.
+- Login/daftar: layar terbagi, panel tinta dengan contoh kutipan. Sidebar aplikasi berwarna tinta dengan penanda aktif stabilo. Dashboard menampilkan panduan "Mulai dalam tiga langkah" saat belum ada dokumen.
+- Verifikasi: unit test 38/38, lint, typecheck, build; E2E auth/dokumen/chat/tim lulus; axe-core 0 pelanggaran serius/kritis (audit kini menunggu transisi CSS selesai agar kontras tidak salah ukur).

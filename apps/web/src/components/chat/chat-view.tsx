@@ -1,11 +1,12 @@
 "use client";
 
-import { AlertCircle, BookOpenText, FileSearch, History } from "lucide-react";
+import { AlertCircle, FileSearch, History } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useOrg } from "@/components/app/org-provider";
+import { LogoMark } from "@/components/brand/logo";
 import { ChatComposer } from "@/components/chat/chat-composer";
 import { ChatMessage } from "@/components/chat/chat-message";
 import { ConversationList } from "@/components/chat/conversation-list";
@@ -91,7 +92,10 @@ export function ChatView() {
 
   return (
     <div className="-mx-4 -my-6 flex h-[calc(100svh-3.5rem)] md:-mx-8">
-      <aside aria-label="Riwayat percakapan" className="hidden w-64 shrink-0 border-r p-3 lg:block">
+      <aside
+        aria-label="Riwayat percakapan"
+        className="hidden w-64 shrink-0 border-r bg-card/60 p-3 lg:block"
+      >
         {history}
       </aside>
 
@@ -143,11 +147,9 @@ export function ChatView() {
               </Alert>
             ) : messages.length === 0 ? (
               <div className="flex flex-col items-center gap-6 py-10 text-center">
-                <div className="flex size-12 items-center justify-center rounded-full bg-muted">
-                  <BookOpenText className="size-6" aria-hidden />
-                </div>
+                <LogoMark className="size-12 text-ink dark:text-foreground" />
                 <div className="flex flex-col gap-1">
-                  <h1 className="text-2xl font-semibold tracking-tight">
+                  <h1 className="text-3xl font-bold tracking-tight text-ink dark:text-foreground">
                     Tanya dokumen perusahaan
                   </h1>
                   <p className="text-muted-foreground">
@@ -175,7 +177,7 @@ export function ChatView() {
                       <li key={q}>
                         <button
                           type="button"
-                          className="w-full rounded-lg border px-4 py-2.5 text-left text-sm transition-colors hover:bg-accent"
+                          className="w-full rounded-lg border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-primary/40 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                           onClick={() =>
                             void chat.send(q, collectionId === ALL ? undefined : collectionId)
                           }
@@ -242,7 +244,7 @@ export function ChatView() {
 
       <aside
         aria-label="Sumber jawaban"
-        className="hidden w-80 shrink-0 flex-col gap-3 overflow-y-auto border-l p-4 xl:flex"
+        className="hidden w-80 shrink-0 flex-col gap-3 overflow-y-auto border-l bg-card/60 p-4 xl:flex"
       >
         <h2 className="text-sm font-semibold">Sumber</h2>
         {sources}
