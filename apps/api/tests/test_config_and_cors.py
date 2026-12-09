@@ -49,3 +49,31 @@ def test_docs_hidden_in_production() -> None:
     c = TestClient(prod)
     assert c.get("/docs").status_code == 404
     assert c.get("/openapi.json").status_code == 404
+
+
+VERCEL_REGEX = r"^https://knowbase-[a-z0-9]{9}-det13\.vercel\.app$"
+
+
+def test_cors_origin_regex_allows_matching_deployment() -> None:
+    from app.main import create_app
+
+    app = create_app(
+        Settings(
+            _env_file=None,
+            cors_origins=["https://knowbase-lemon.vercel.app"],
+            cors_origin_regex=VERCEL_REGEX,
+        )
+    )
+    c = TestClient(app)
+    ok = c.get("/health", headers={"Origin": "https://knowbase-or8dxvu6s-det13.vercel.app"})
+    assert (
+        ok.headers["access-control-allow-origin"] == "https://knowbase-or8dxvu6s-det13.vercel.app"
+    )
+    bad = c.get("/health", headers={"Origin": "https://knowbase-or8dxvu6s-evil.vercel.app"})
+    assert "access-control-allow-origin" not in bad.headers
+
+
+@pytest.mark.parametrize("pattern", ["https://x.example", "^https://.*$"])
+def test_cors_origin_regex_must_be_strict(pattern: str) -> None:
+    with pytest.raises(ValidationError, match="CORS_ORIGIN_REGEX"):
+        Settings(_env_file=None, cors_origin_regex=pattern)
