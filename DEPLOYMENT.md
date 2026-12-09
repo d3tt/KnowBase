@@ -5,12 +5,17 @@ Arsitektur produksi:
 | Bagian | Layanan | Catatan |
 |---|---|---|
 | Frontend (`apps/web`) | **Vercel** | Next.js, hanya memakai kunci publik (`NEXT_PUBLIC_*`) |
-| Backend (`apps/api`) | **Render** (Docker, `render.yaml`) | FastAPI + worker ingestion di proses yang sama |
+| Backend (`apps/api`) | **Vercel** (FastAPI, region `sin1`) | `INGEST_MODE=inline`; alternatif: Render/Docker (`render.yaml`) |
 | Database, Auth, Storage | **Supabase** `knowbase` (`wzfrekxgaawigchvnomw`, Singapura) | Migrasi di `supabase/migrations/` sudah diterapkan |
 | AI | **OpenAI** | `CHAT_MODEL`, `EMBEDDING_MODEL` dari env |
 
-Kenapa backend tidak di Vercel? Worker ingestion (ekstraksi PDF → embedding) adalah proses latar yang berjalan
-terus. Render menjalankan container yang hidup terus, sedangkan Vercel Functions dibuat untuk request singkat.
+URL produksi: web `https://knowbase-lemon.vercel.app`, API `https://knowbase-api.vercel.app`.
+
+Backend di Vercel tidak punya proses yang hidup terus, jadi worker thread diganti **mode inline**: setelah unggah,
+proses ulang, atau saat daftar dokumen masih berisi dokumen "menunggu", antrean diproses sebagai background task
+(maks. 300 detik per request). Antrean tetap di database, jadi dokumen yang terputus diproses lagi otomatis.
+Batasan: Vercel Functions membatasi body request ±4,5 MB, sehingga `MAX_UPLOAD_MB=4` (dan
+`NEXT_PUBLIC_MAX_UPLOAD_MB=4` di frontend). Untuk file sampai 20 MB, pakai jalur Docker/Render di bawah.
 
 ## 1. Supabase
 
@@ -22,7 +27,7 @@ terus. Render menjalankan container yang hidup terus, sedangkan Vercel Functions
 3. `DATABASE_URL` memakai **Session pooler** (IPv4; host langsung `db.*.supabase.co` hanya IPv6):
    Supabase → **Connect** → *Session pooler*, lalu ganti user menjadi `knowbase_api.wzfrekxgaawigchvnomw`:
    ```
-   postgresql://knowbase_api.wzfrekxgaawigchvnomw:<password>@<host-pooler>:5432/postgres
+   postgresql://knowbase_api.wzfrekxgaawigchvnomw:<password>@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres
    ```
 4. **Authentication → URL Configuration**:
    - Site URL: URL Vercel produksi, mis. `https://knowbase-xxx.vercel.app`
@@ -31,7 +36,18 @@ terus. Render menjalankan container yang hidup terus, sedangkan Vercel Functions
 6. Email: SMTP bawaan Supabase dibatasi beberapa email/jam. Untuk banyak pengguna, pasang SMTP sendiri
    (Authentication → Emails → SMTP).
 
-## 2. Backend di Render
+## 2. Backend di Vercel (dipakai)
+
+Project `knowbase-api`, root `apps/api`, framework FastAPI, region fungsi `sin1` (dekat database).
+Env: `APP_ENV=production`, `CORS_ORIGINS`, `DATABASE_URL` (sensitive, Session pooler `aws-1-ap-southeast-1`),
+`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (sensitive), `OPENAI_API_KEY` (sensitive),
+`AI_PROVIDER=openai`, `CHAT_MODEL`, `EMBEDDING_MODEL`, `INGEST_MODE=inline`, `RUN_WORKER=false`,
+`MAX_UPLOAD_MB=4`, `DB_POOL_SIZE=2`.
+
+Deployment Protection (Vercel Authentication) harus **Only Preview Deployments** di kedua project; kalau tidak,
+browser pengguna diblokir sebelum mencapai aplikasi.
+
+## 2b. Alternatif: backend di Render (Docker)
 
 1. Render → **New → Blueprint** → pilih repo `d3tt/KnowBase` → Render membaca `render.yaml`.
 2. Isi variabel rahasia (`sync: false`): `DATABASE_URL`, `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY`,
