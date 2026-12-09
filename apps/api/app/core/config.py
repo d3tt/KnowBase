@@ -69,6 +69,10 @@ class Settings(BaseSettings):
 
     # --- Worker pemrosesan dokumen ---
     run_worker: bool = True
+    # "worker": thread latar yang hidup terus (Render/Docker). "inline": diproses sebagai background
+    # task setelah request (untuk serverless seperti Vercel, tanpa proses yang hidup terus).
+    ingest_mode: Literal["worker", "inline"] = "worker"
+    inline_max_documents: int = Field(default=3, ge=1, le=50)
     worker_poll_seconds: float = Field(default=5.0, ge=0.5, le=300)
     worker_max_attempts: int = Field(default=3, ge=1, le=10)
 

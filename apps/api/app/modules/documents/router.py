@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, Query, Request, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, File, Form, Query, Request, UploadFile, status
 from fastapi.responses import Response
 
 from app.core.deps import CurrentUser, DbSession, OrgAdmin, OrgMember, SettingsDep
@@ -16,6 +16,7 @@ from app.modules.documents.schemas import (
     SignedUrlOut,
 )
 from app.modules.documents.validation import validate_pdf
+from app.modules.ingestion.inline import kick_ingestion
 
 router = APIRouter(tags=["documents"])
 
@@ -29,6 +30,8 @@ def _storage(request: Request) -> StorageBackend:
 
 @router.get("/orgs/{org_id}/documents", response_model=DocumentList)
 def list_documents(
+    request: Request,
+    background_tasks: BackgroundTasks,
     membership: OrgMember,
     db: DbSession,
     collection_id: uuid.UUID | None = None,
@@ -46,6 +49,9 @@ def list_documents(
         limit=limit,
         offset=offset,
     )
+    # Mode inline: dokumen yang masih menunggu diproses lagi saat daftar dibuka.
+    if any(d.status in ("pending", "processing") for d in items):
+        kick_ingestion(request, background_tasks)
     return DocumentList(items=items, total=total)
 
 
@@ -57,6 +63,7 @@ def list_documents(
 )
 async def upload_document(
     request: Request,
+    background_tasks: BackgroundTasks,
     membership: OrgAdmin,
     user: CurrentUser,
     db: DbSession,
@@ -85,9 +92,7 @@ async def upload_document(
         filename=file.filename or "dokumen.pdf",
         title=title,
     )
-    worker = getattr(request.app.state, "ingestion_worker", None)
-    if worker is not None:
-        worker.wake()
+    kick_ingestion(request, background_tasks)
     return document
 
 
@@ -124,7 +129,11 @@ def delete_document(
 
 @router.post("/orgs/{org_id}/documents/{document_id}/reprocess", response_model=DocumentOut)
 def reprocess_document(
-    request: Request, document_id: uuid.UUID, membership: OrgAdmin, db: DbSession
+    request: Request,
+    background_tasks: BackgroundTasks,
+    document_id: uuid.UUID,
+    membership: OrgAdmin,
+    db: DbSession,
 ) -> DocumentOut:
     doc = service.get_document_row(db, membership.organization_id, document_id)
     if doc.status not in ("failed", "ready"):
@@ -133,9 +142,7 @@ def reprocess_document(
     doc.error_message = None
     doc.attempts = 0
     db.commit()
-    worker = getattr(request.app.state, "ingestion_worker", None)
-    if worker is not None:
-        worker.wake()
+    kick_ingestion(request, background_tasks)
     return service.get_document(db, membership.organization_id, document_id)
 
 
