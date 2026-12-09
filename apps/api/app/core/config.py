@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:3000"]
     )
+    # Opsional: regex origin tambahan, mis. URL deployment Vercel milik project ini
+    # (knowbase-<hash>-<tim>.vercel.app). Harus diawali ^ dan diakhiri $ agar ketat.
+    cors_origin_regex: str | None = None
 
     # --- Database & Supabase (dipakai mulai Fase 2) ---
     # Contoh: postgresql+psycopg://knowbase_api:PASSWORD@HOST:5432/postgres
@@ -108,6 +111,12 @@ class Settings(BaseSettings):
             raise ValueError(
                 "CORS_ORIGINS wajib berisi domain frontend yang spesifik di production."
             )
+        pattern = self.cors_origin_regex
+        if pattern is not None:
+            if not (pattern.startswith("^") and pattern.endswith("$")):
+                raise ValueError("CORS_ORIGIN_REGEX harus diawali '^' dan diakhiri '$'.")
+            if ".*" in pattern:
+                raise ValueError("CORS_ORIGIN_REGEX tidak boleh memakai '.*' (terlalu longgar).")
         return self
 
     @field_validator("supabase_url", mode="before")
