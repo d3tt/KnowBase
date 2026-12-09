@@ -28,13 +28,16 @@ import { ApiError } from "@/lib/api-client";
 import { formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+// Batas ukuran mengikuti hosting backend (Vercel Functions: body maks ±4,5 MB). Harus sama dengan
+// MAX_UPLOAD_MB di backend.
+export const MAX_UPLOAD_MB = Number(process.env.NEXT_PUBLIC_MAX_UPLOAD_MB) || 20;
+export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 
 /** Validasi cepat di browser. Backend tetap memvalidasi ulang (isi file, jumlah halaman, dll). */
 export function validateFile(file: File): string | null {
   if (!file.name.toLowerCase().endsWith(".pdf")) return "Saat ini hanya file PDF yang didukung.";
   if (file.size === 0) return "File kosong.";
-  if (file.size > MAX_UPLOAD_BYTES) return "Ukuran file melebihi batas 20 MB.";
+  if (file.size > MAX_UPLOAD_BYTES) return `Ukuran file melebihi batas ${MAX_UPLOAD_MB} MB.`;
   return null;
 }
 
@@ -96,7 +99,8 @@ export function UploadDialog({ orgId }: { orgId: string }) {
         <DialogHeader>
           <DialogTitle>Unggah dokumen</DialogTitle>
           <DialogDescription>
-            PDF berisi teks, maksimal 20 MB. Dokumen akan diproses agar bisa ditanyakan di chat.
+            PDF berisi teks, maksimal {MAX_UPLOAD_MB} MB. Dokumen akan diproses agar bisa ditanyakan
+            di chat.
           </DialogDescription>
         </DialogHeader>
 

@@ -49,10 +49,11 @@ def create_app(
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # Worker pemrosesan dokumen berjalan di thread latar selama server hidup.
         worker: IngestionWorker | None = None
-        if settings.run_worker and app.state.db and app.state.storage and app.state.ai:
+        use_worker = settings.run_worker and settings.ingest_mode == "worker"
+        if use_worker and app.state.db and app.state.storage and app.state.ai:
             worker = IngestionWorker(app.state.db, app.state.storage, app.state.ai[0], settings)
             worker.start()
-        elif settings.run_worker:
+        elif use_worker:
             logger.warning("Worker tidak berjalan: database, storage, atau AI belum dikonfigurasi.")
         app.state.ingestion_worker = worker
         yield
