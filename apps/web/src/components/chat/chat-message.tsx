@@ -1,8 +1,9 @@
 "use client";
 
-import { AlertTriangle, Check, Copy, FileSearch, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, Copy, FileSearch } from "lucide-react";
 import { useState } from "react";
 
+import { LogoMark } from "@/components/brand/logo";
 import { AnswerText } from "@/components/chat/answer-text";
 import { Button } from "@/components/ui/button";
 import { STREAMING_ID } from "@/hooks/use-chat";
@@ -23,7 +24,7 @@ export function ChatMessage({ message, selected, activeCitation, onShowSources }
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 whitespace-pre-wrap text-primary-foreground">
+        <div className="max-w-[85%] rounded-xl rounded-br-sm bg-ink px-4 py-2.5 whitespace-pre-wrap text-ink-foreground">
           {message.content}
         </div>
       </div>
@@ -43,17 +44,12 @@ export function ChatMessage({ message, selected, activeCitation, onShowSources }
 
   return (
     <div className="flex gap-3">
-      <div
-        className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border bg-muted"
-        aria-hidden
-      >
-        <Sparkles className="size-3.5" />
-      </div>
+      <LogoMark className="mt-0.5 text-ink dark:text-foreground" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div
           className={cn(
-            "rounded-2xl rounded-tl-sm border px-4 py-3",
-            selected && "border-primary/60",
+            "rounded-xl rounded-tl-sm border bg-card px-4 py-3 shadow-xs",
+            selected && "border-primary/50",
             failed && "border-destructive/50 bg-destructive/5",
             insufficient && "bg-muted/50",
           )}

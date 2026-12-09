@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { canManage, useOrg } from "@/components/app/org-provider";
+import { MAX_UPLOAD_MB } from "@/components/documents/upload-dialog";
 import { ApiStatus } from "@/components/system/api-status";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -48,14 +49,75 @@ function StatCard({
             {value === undefined ? (
               <Skeleton className="h-8 w-12" />
             ) : (
-              <span className="text-3xl font-semibold tabular-nums">{value}</span>
+              <span className="text-3xl font-bold tracking-tight tabular-nums">{value}</span>
             )}
             {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
           </div>
-          <Icon className="size-5 text-muted-foreground" aria-hidden />
+          <span className="flex size-9 items-center justify-center rounded-md bg-secondary text-primary">
+            <Icon className="size-4.5" aria-hidden />
+          </span>
         </CardContent>
       </Card>
     </Link>
+  );
+}
+
+const START_STEPS = [
+  {
+    title: "Unggah PDF pertama",
+    text: `Kebijakan, SOP, atau buku panduan, maksimal ${MAX_UPLOAD_MB} MB per file.`,
+  },
+  {
+    title: "Tunggu status Siap",
+    text: "KnowBase membaca dan mengindeks setiap halaman, biasanya kurang dari satu menit.",
+  },
+  {
+    title: "Tanya di Chat",
+    text: "Klik nomor sumber pada jawaban untuk melihat kutipan dan halamannya.",
+  },
+];
+
+function GettingStarted({ manage }: { manage: boolean }) {
+  return (
+    <section
+      aria-labelledby="mulai"
+      className="flex flex-col gap-5 rounded-xl border border-mark bg-mark-soft/60 p-6"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id="mulai" className="text-lg font-bold">
+          Mulai dalam tiga langkah
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {manage
+            ? "Workspace ini belum punya dokumen."
+            : "Workspace ini belum punya dokumen. Minta admin organisasi Anda mengunggahnya."}
+        </p>
+      </div>
+      <ol className="grid gap-4 sm:grid-cols-3">
+        {START_STEPS.map((step, i) => (
+          <li key={step.title} className="flex gap-3">
+            <span
+              aria-hidden
+              className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-ink-foreground"
+            >
+              {i + 1}
+            </span>
+            <div className="flex flex-col gap-0.5">
+              <h3 className="text-sm font-semibold">{step.title}</h3>
+              <p className="text-sm text-muted-foreground">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {manage ? (
+        <Button asChild className="self-start">
+          <Link href="/documents">
+            <Upload aria-hidden />
+            Unggah PDF
+          </Link>
+        </Button>
+      ) : null}
+    </section>
   );
 }
 
@@ -81,7 +143,7 @@ export function DashboardView() {
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-3xl font-bold tracking-tight text-ink dark:text-foreground">
             Selamat datang{firstName ? `, ${firstName}` : ""}
           </h1>
           <p className="text-muted-foreground">Workspace: {org.name}</p>
@@ -127,6 +189,8 @@ export function DashboardView() {
           </AlertDescription>
         </Alert>
       ) : null}
+
+      {docs !== undefined && docs.length === 0 ? <GettingStarted manage={manage} /> : null}
 
       <section aria-label="Ringkasan" className="grid gap-4 sm:grid-cols-3">
         <StatCard

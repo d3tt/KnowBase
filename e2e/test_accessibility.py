@@ -14,6 +14,8 @@ AXE = Path(__file__).resolve().parents[1] / "apps" / "web" / "node_modules" / "a
 
 
 def audit(page, name: str) -> list[str]:  # type: ignore[no-untyped-def]
+    # Tunggu transisi CSS (mis. tombol dari disabled ke aktif) selesai agar kontras terukur benar.
+    page.wait_for_timeout(400)
     page.add_script_tag(path=str(AXE))
     result = page.evaluate(
         """async () => await axe.run(document, {

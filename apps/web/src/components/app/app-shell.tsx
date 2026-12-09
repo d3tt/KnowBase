@@ -1,11 +1,12 @@
 "use client";
 
-import { BookOpenText, LogOut, Menu } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { Logo } from "@/components/brand/logo";
 import { NAV_ITEMS } from "@/components/app/nav";
 import { useOrg } from "@/components/app/org-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -48,8 +49,9 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
-              active && "bg-accent text-accent-foreground",
+              "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-ink-accent hover:text-ink-foreground focus-visible:ring-2 focus-visible:ring-mark focus-visible:outline-none",
+              active &&
+                "bg-ink-accent text-ink-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-full before:bg-mark",
             )}
           >
             <Icon className="size-4" aria-hidden />
@@ -64,14 +66,19 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 function Brand() {
   const { org } = useOrg();
   return (
-    <div className="flex flex-col gap-1 px-3">
-      <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
-        <BookOpenText className="size-5" aria-hidden />
-        KnowBase
+    <div className="flex flex-col gap-3 px-3">
+      <Link
+        href="/dashboard"
+        className="self-start rounded-md focus-visible:ring-2 focus-visible:ring-mark focus-visible:outline-none"
+      >
+        <Logo />
       </Link>
-      <p className="truncate text-xs text-muted-foreground" title={org.name}>
-        {org.name}
-      </p>
+      <div className="rounded-md border border-white/10 px-3 py-2">
+        <p className="text-[11px] text-ink-muted">Organisasi</p>
+        <p className="truncate text-sm font-semibold" title={org.name}>
+          {org.name}
+        </p>
+      </div>
     </div>
   );
 }
@@ -91,7 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-svh w-full">
       <aside
         aria-label="Navigasi samping"
-        className="hidden w-60 shrink-0 flex-col gap-6 border-r bg-muted/30 py-5 md:flex"
+        className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col gap-8 bg-ink py-6 text-ink-foreground [--logo-line:var(--ink)] md:flex"
       >
         <Brand />
         <div className="px-2">
@@ -100,14 +107,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between gap-2 border-b px-4">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b bg-background/85 px-4 backdrop-blur md:px-8">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden" aria-label="Buka menu">
                 <Menu />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-64 gap-6 py-5">
+            <SheetContent
+              side="left"
+              className="w-72 gap-8 border-0 bg-ink py-6 text-ink-foreground [--logo-line:var(--ink)]"
+            >
               <SheetTitle className="sr-only">Menu</SheetTitle>
               <Brand />
               <div className="px-2">
@@ -120,7 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="h-9 gap-2 px-2">
                 <Avatar className="size-7" aria-hidden>
-                  <AvatarFallback className="text-xs">
+                  <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
                     {initials(me.user.full_name, me.user.email)}
                   </AvatarFallback>
                 </Avatar>

@@ -3,56 +3,78 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Design tokens (tema "neutral" shadcn/ui). Semua warna komponen membaca variabel ini. */
+/*
+ * Design tokens KnowBase.
+ * Konsep: "arsip yang bisa ditanya". Tinta biru-tua (ink) untuk struktur dan aksi,
+ * kertas dingin untuk latar, dan stabilo kuning (mark) KHUSUS untuk menandai bukti/sitasi.
+ * Stabilo adalah satu-satunya warna mencolok: jangan pakai untuk dekorasi lain.
+ */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --radius: 0.5rem;
+  --background: oklch(0.982 0.004 264); /* kertas dingin #F6F7FA */
+  --foreground: oklch(0.24 0.06 270); /* tinta #1B2559 */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.24 0.06 270);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(
-    0.48 0 0
-  ); /* lebih gelap dari default shadcn: kontras >= 4.5:1 (WCAG AA) */
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --success: oklch(0.5 0.13 150);
+  --popover-foreground: oklch(0.24 0.06 270);
+  --primary: oklch(0.32 0.11 270); /* tinta aksi #283785 */
+  --primary-foreground: oklch(0.985 0.004 264);
+  --secondary: oklch(0.95 0.012 266);
+  --secondary-foreground: oklch(0.28 0.08 270);
+  --muted: oklch(0.955 0.008 264);
+  --muted-foreground: oklch(0.47 0.03 266); /* kontras >= 4.5:1 di atas kertas & putih */
+  --accent: oklch(0.94 0.02 266);
+  --accent-foreground: oklch(0.26 0.08 270);
+  --destructive: oklch(0.53 0.2 25);
+  --border: oklch(0.9 0.012 266);
+  --input: oklch(0.88 0.014 266);
+  --ring: oklch(0.55 0.14 270);
+  --success: oklch(0.5 0.12 160);
+  --info: oklch(0.5 0.14 250);
+  /* Stabilo: latar sitasi & kutipan. Teks di atasnya selalu --mark-foreground. */
+  --mark: oklch(0.9 0.16 95); /* ~#F6D44A */
+  --mark-soft: oklch(0.96 0.08 97);
+  --mark-foreground: oklch(0.25 0.05 80);
+  /* Panel tinta (sidebar, panel auth). */
+  --ink: oklch(0.24 0.07 270);
+  --ink-foreground: oklch(0.96 0.01 264);
+  --ink-muted: oklch(0.78 0.03 266);
+  --ink-accent: oklch(0.31 0.08 270);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --success: oklch(0.7 0.15 150);
+  --background: oklch(0.18 0.03 270);
+  --foreground: oklch(0.95 0.01 264);
+  --card: oklch(0.22 0.035 270);
+  --card-foreground: oklch(0.95 0.01 264);
+  --popover: oklch(0.22 0.035 270);
+  --popover-foreground: oklch(0.95 0.01 264);
+  --primary: oklch(0.82 0.08 270);
+  --primary-foreground: oklch(0.2 0.05 270);
+  --secondary: oklch(0.28 0.04 270);
+  --secondary-foreground: oklch(0.95 0.01 264);
+  --muted: oklch(0.27 0.035 270);
+  --muted-foreground: oklch(0.74 0.03 266);
+  --accent: oklch(0.3 0.045 270);
+  --accent-foreground: oklch(0.95 0.01 264);
+  --destructive: oklch(0.7 0.18 25);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.65 0.12 270);
+  --success: oklch(0.72 0.14 160);
+  --info: oklch(0.72 0.12 250);
+  --mark: oklch(0.86 0.15 95);
+  --mark-soft: oklch(0.35 0.06 95);
+  --mark-foreground: oklch(0.22 0.05 80);
+  --ink: oklch(0.15 0.03 270);
+  --ink-foreground: oklch(0.95 0.01 264);
+  --ink-muted: oklch(0.74 0.03 266);
+  --ink-accent: oklch(0.24 0.045 270);
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jakarta);
+  --font-serif: var(--font-source-serif);
   --font-mono: var(--font-geist-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -73,6 +95,14 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-success: var(--success);
+  --color-info: var(--info);
+  --color-mark: var(--mark);
+  --color-mark-soft: var(--mark-soft);
+  --color-mark-foreground: var(--mark-foreground);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-accent: var(--ink-accent);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -85,5 +115,28 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer utilities {
+  /* Sapuan stabilo: latar kuning yang tidak penuh setinggi baris, seperti spidol sungguhan. */
+  .highlight {
+    background-image: linear-gradient(
+      transparent 12%,
+      var(--mark) 12%,
+      var(--mark) 88%,
+      transparent 88%
+    );
+    color: var(--mark-foreground);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding-inline: 0.15em;
+    border-radius: 0.15em;
   }
 }

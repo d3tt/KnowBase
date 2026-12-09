@@ -45,8 +45,8 @@ export function SourcesPanel({ orgId, citations, active, onSelect }: Props) {
               else refs.current.delete(c.source_number);
             }}
             className={cn(
-              "rounded-lg border bg-card p-3 text-sm transition-colors",
-              isActive && "border-primary ring-1 ring-primary",
+              "rounded-lg border bg-card p-3.5 text-sm transition-colors",
+              isActive && "border-mark ring-1 ring-mark",
             )}
           >
             <button
@@ -55,7 +55,7 @@ export function SourcesPanel({ orgId, citations, active, onSelect }: Props) {
               onClick={() => onSelect(c.source_number)}
               aria-expanded={isActive}
             >
-              <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+              <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-sm bg-mark text-[11px] font-bold text-mark-foreground">
                 {c.source_number}
               </span>
               <span className="min-w-0">
@@ -65,7 +65,7 @@ export function SourcesPanel({ orgId, citations, active, onSelect }: Props) {
             </button>
             <blockquote
               className={cn(
-                "mt-2 border-l-2 pl-3 text-xs leading-relaxed whitespace-pre-line text-muted-foreground",
+                "mt-3 border-l-2 border-mark pl-3 font-serif text-[0.85rem] leading-relaxed whitespace-pre-line text-foreground/80",
                 !isActive && "line-clamp-3",
               )}
             >

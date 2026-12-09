@@ -8,15 +8,15 @@ export const metadata: Metadata = { title: "Masuk" };
 
 export default function LoginPage() {
   return (
-    <Card>
+    <Card className="border-0 bg-transparent py-0 shadow-none">
       <RedirectIfSignedIn />
-      <CardHeader>
-        <CardTitle className="text-xl">
+      <CardHeader className="px-0">
+        <CardTitle className="text-2xl font-bold tracking-tight">
           <h1>Masuk ke KnowBase</h1>
         </CardTitle>
         <CardDescription>Gunakan email dan password akun Anda.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-0">
         <LoginForm />
       </CardContent>
     </Card>

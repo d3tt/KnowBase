@@ -9,10 +9,18 @@ const CONFIG: Record<DocumentStatus, { label: string; icon: typeof Clock; classN
   processing: {
     label: "Diproses",
     icon: LoaderCircle,
-    className: "text-blue-600 dark:text-blue-400",
+    className: "border-info/30 bg-info/10 text-info",
   },
-  ready: { label: "Siap", icon: CircleCheck, className: "text-success" },
-  failed: { label: "Gagal", icon: CircleX, className: "text-destructive" },
+  ready: {
+    label: "Siap",
+    icon: CircleCheck,
+    className: "border-success/30 bg-success/10 text-success",
+  },
+  failed: {
+    label: "Gagal",
+    icon: CircleX,
+    className: "border-destructive/30 bg-destructive/10 text-destructive",
+  },
 };
 
 export const STATUS_LABEL: Record<DocumentStatus, string> = {

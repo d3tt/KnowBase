@@ -297,7 +297,7 @@ export function MembersView() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Tim</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-ink dark:text-foreground">Tim</h1>
         <p className="text-muted-foreground">Anggota organisasi, peran, dan undangan.</p>
       </div>
 
